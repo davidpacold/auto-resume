@@ -6,7 +6,7 @@
     # Source photo in assets/: avatar, favicons, manifest icons and the link-preview card
     photo = "images/headshot.jpg"
     name = "David Pacold"
-    tagline = "Product Manager | Solutions Engineer | Enterprise AI"
+    tagline = "Solutions Architect | DevOps Leader | Enterprise AI"
 
 [contact]
     enable = true
@@ -184,14 +184,16 @@
     # show only its heading and first `print_bullets` bullets (default 2).
 
     [[experience.list]]
-    title = "Product Manager, DevOps & SecOps"
+    title = "Director of DevOps"
     dates = "Mar 2025 - Present"
     company = "Airia"
-    details = "Moved from Solutions Engineering to the DevOps team at Airia, an enterprise AI platform startup, to bring my infrastructure background to the platform as it scaled. Today I work across pre- and post-sales: designing how customers deploy Airia in their own clouds or our SaaS, and owning how the platform is built, deployed, and secured."
+    details = "Moved from Solutions Engineering to the DevOps team at Airia, an enterprise AI platform startup, to bring my infrastructure background to the platform as it scaled. Today I lead DevOps as a hands-on director and work across pre- and post-sales: designing how customers deploy Airia in their own clouds or our SaaS, and owning how the platform is built, deployed, and secured."
      [[experience.list.items]]
     details = "Architect enterprise deployments of Airia's AI platform from pre-sales design review through production rollout, across multi-tenant SaaS and customer self-hosted environments"
      [[experience.list.items]]
     details = "Named inventor on two pending U.S. patent applications for discovering, securing, and governing AI agents across orchestration platforms and SASE networks"
+     [[experience.list.items]]
+    details = "Direct the DevOps team's adoption of AI: rolling out AI SRE agents that triage alerts and run first-pass root-cause runbooks, and copilots that write infrastructure code and review pull requests, improving uptime and reliability while helping engineering ship faster and more consistently"
      [[experience.list.items]]
     details = "Lead technical discovery and architecture sessions with architects, security teams, and executives, covering deployment options, data handling, and AI security and governance controls"
      [[experience.list.items]]
@@ -199,7 +201,7 @@
      [[experience.list.items]]
     details = "Lead SOC 2, HIPAA, and US data privacy compliance, coordinating engineering, legal, and leadership, and run external penetration testing and remediation"
      [[experience.list.items]]
-    details = "Own the DevOps and SecOps roadmap as Product Manager, covering infrastructure, deployment pipelines, and security operations"
+    details = "Set the DevOps and SecOps roadmap and stay hands-on in the work itself: infrastructure, deployment pipelines, and security operations"
 
 
     [[experience.list]]
