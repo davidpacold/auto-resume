@@ -3,6 +3,14 @@
 // same values so the rendering is unchanged. Utilities are !important, as in
 // Bootstrap, so they win over component styles.
 
+@use "sass:color";
+
+// Configured by devresume.scss through meta.load-css(..., $with: ...).
+$theme-color-primary: #291e95 !default;
+$theme-text-color-primary: #1a1a2e !default;
+$theme-text-color-muted: #515190 !default;
+$font-family-sans-serif: system-ui, sans-serif !default;
+
 $bp-md: 768px;
 $bp-lg: 992px;
 $bp-xl: 1200px;
@@ -95,7 +103,7 @@ a {
 	text-decoration: none;
 
 	&:hover {
-		color: mix(#000, $theme-color-primary, 20%);
+		color: color.mix(#000, $theme-color-primary, 20%);
 	}
 }
 

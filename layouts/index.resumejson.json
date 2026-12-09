@@ -1,5 +1,5 @@
 {{- /* JSON Resume (https://jsonresume.org/schema) export of data/resume.toml */ -}}
-{{- $r := site.Data.resume -}}
+{{- $r := hugo.Data.resume -}}
 {{- $avatar := (partial "icons-raster.html" .).avatar -}}
 {{- $loc := split $r.contact.location ", " -}}
 {{- $basics := dict

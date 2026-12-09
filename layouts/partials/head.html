@@ -1,7 +1,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  {{- $p := site.Data.resume }}
+  {{- $p := hugo.Data.resume }}
   {{- $fullTitle := printf "%s – Resume | %s" $p.profile.name $p.profile.tagline }}
   <title>{{ if .IsHome }}{{ $fullTitle }}{{ else }}{{ .Title }} | {{ $p.profile.name }}{{ end }}</title>
   <meta name="description" content="{{ $p.summary.text | plainify | truncate 160 }}" />
