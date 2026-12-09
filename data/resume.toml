@@ -123,6 +123,16 @@
     body = "Cloudflare"
     date = "Oct 2023"
 
+    [[awards.list]]
+    name = "Patent pending: Discovering and Securing Artificial Intelligence Agents Across Heterogeneous Orchestration Platforms"
+    body = "Airia, U.S. provisional application"
+    date = "Mar 2026"
+
+    [[awards.list]]
+    name = "Patent pending: Advanced Network-based, SASE-integrated Security and Governance for Artificial Intelligence Agents"
+    body = "Airia, U.S. provisional application"
+    date = "Jun 2026"
+
 [interests]
     enable = true
 
@@ -175,22 +185,31 @@
 
     [[experience.list]]
     title = "Product Manager, DevOps & SecOps"
-    dates = "Dec 2024 - Present"
+    dates = "Mar 2025 - Present"
     company = "Airia"
-    details = "At Airia, an enterprise AI platform startup, I own how the product is built, deployed, and secured — across both Airia's SaaS environments and customer self-hosted deployments. I work cross-functionally with engineering, product, sales, and customers to solve complex deployment challenges and bring enterprise-grade compliance to our AI platform."
+    details = "Moved from Solutions Engineering to the DevOps team at Airia, an enterprise AI platform startup, to bring my infrastructure background to the platform as it scaled. Today I work across pre- and post-sales: designing how customers deploy Airia in their own clouds or our SaaS, and owning how the platform is built, deployed, and secured."
      [[experience.list.items]]
-    details = "Lead DevOps and SecOps as Product Manager, owning the roadmap and execution for infrastructure, deployment pipelines, and security operations"
+    details = "Architect enterprise deployments of Airia's AI platform from pre-sales design review through production rollout, across multi-tenant SaaS and customer self-hosted environments"
      [[experience.list.items]]
-    details = "Manage and support deployments across Airia's multi-tenant SaaS environment and customer self-hosted infrastructure"
+    details = "Named inventor on two pending U.S. patent applications for discovering, securing, and governing AI agents across orchestration platforms and SASE networks"
      [[experience.list.items]]
-    details = "Lead compliance efforts for SOC 2, HIPAA, and US Data Privacy certifications, coordinating across engineering, legal, and leadership"
+    details = "Lead technical discovery and architecture sessions with architects, security teams, and executives, covering deployment options, data handling, and AI security and governance controls"
      [[experience.list.items]]
-    details = "Manage external penetration testing engagements and remediation workflows"
+    details = "Bridge customers and engineering after the sale: resolve complex deployment issues and turn field feedback into product requirements"
      [[experience.list.items]]
-    details = "Partner with customers, sales, and engineering to solve deployment challenges and accelerate time-to-value"
+    details = "Lead SOC 2, HIPAA, and US data privacy compliance, coordinating engineering, legal, and leadership, and run external penetration testing and remediation"
      [[experience.list.items]]
-    details = "Support pre-sales by communicating product architecture, deployment options, and security posture to technical and executive stakeholders"
+    details = "Own the DevOps and SecOps roadmap as Product Manager, covering infrastructure, deployment pipelines, and security operations"
 
+
+    [[experience.list]]
+    title = "Solutions Engineer"
+    dates = "Dec 2024 - Mar 2025"
+    company = "Airia"
+     [[experience.list.items]]
+    details = "One of Airia's first Solutions Engineers: delivered product demos and ran proofs of concept for enterprise prospects"
+     [[experience.list.items]]
+    details = "Onboarded early customers onto the platform, working closely with engineering on deployment and integration needs"
 
     [[experience.list]]
     title = "Strategic Solutions Engineer"
