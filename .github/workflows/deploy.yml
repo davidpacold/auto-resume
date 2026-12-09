@@ -149,16 +149,27 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
           WRANGLER_VERSION: ${{ needs.build.outputs.wrangler-version }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
         run: |
           set -o pipefail
-          npx --yes "wrangler@${WRANGLER_VERSION}" pages deploy public \
-            --project-name "$CLOUDFLARE_PROJECT" \
-            --branch "$BRANCH" \
-            --commit-hash "$SHA" \
-            --commit-dirty=true 2>&1 | tee deploy.log
+          npm install --no-save --silent "wrangler@${WRANGLER_VERSION}"
+          # wrangler has been seen to hang after uploading: cap each attempt
+          # at 3 minutes and retry, instead of waiting for the job timeout.
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10s 180s npx wrangler pages deploy public \
+                 --project-name "$CLOUDFLARE_PROJECT" \
+                 --branch "$BRANCH" \
+                 --commit-hash "$SHA" \
+                 --commit-dirty=true 2>&1 | tee deploy.log \
+               && grep -q 'Deployment complete' deploy.log; then
+              break
+            fi
+            [ "$attempt" = 3 ] && { echo "::error::wrangler pages deploy failed 3 times"; exit 1; }
+            echo "::warning::Deploy attempt $attempt failed or hung; retrying"
+          done
           url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | head -1)  # unique per-deployment URL, not the branch alias
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed $BRANCH to $url" >> "$GITHUB_STEP_SUMMARY"
