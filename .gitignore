@@ -9,7 +9,8 @@ __pycache__/
 .venv/
 venv/
 
-# Old local PDF output location (get_pdf.py now writes to static/pdf/)
+# PDFs are rendered in CI into the deployed build, never committed
+static/pdf/
 static_pdf/
 
 # Secrets and local settings

@@ -7,8 +7,8 @@ A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages, with P
 ## Architecture
 
 - **Static site generator:** Hugo 0.154.5 extended (SCSS and image processing)
-- **Hosting:** Cloudflare Pages (git-connected; builds the site itself)
-- **CI/CD:** GitHub Actions, `.github/workflows/pdfs.yml`
+- **Hosting:** Cloudflare Pages, deployed from GitHub Actions with `wrangler pages deploy` (Cloudflare's own git builds are off)
+- **CI/CD:** GitHub Actions, `.github/workflows/deploy.yml`
 - **PDF generation:** Playwright headless Chromium (`get_pdf.py`), rendered from the workflow's own local Hugo build served on 127.0.0.1, not from a deployed URL
 - **Styling:** no framework. `assets/scss/_base.scss` is a small base layer (reset, grid, utilities, form switch) that keeps Bootstrap 5 class names and values. `assets/scss/devresume.scss` holds the theme.
 - **Fonts:** IBM Plex Sans, self-hosted in `static/fonts/`
@@ -37,7 +37,7 @@ Rendered from templates on the home page (see `[outputs]` in `config.toml`):
 
 ## PDF outputs
 
-Written to `static/pdf/` (committed by CI on `main` only). Names derive from `profile.name`:
+Rendered by CI into `public/pdf/` and deployed with the site; never committed. Names derive from `profile.name`:
 
 | File | Purpose |
 |---|---|
@@ -46,17 +46,14 @@ Written to `static/pdf/` (committed by CI on `main` only). Names derive from `pr
 
 `get_pdf.py` blocks third-party requests, fails on a non-200 page, and verifies each PDF: page limit (3 visual / 4 ATS), name and email in the text layer, and at least 98% of page words extractable (this catches ligature or letter-spacing damage). It also sets title, author, subject and keywords, and tags the PDF.
 
-## Workflow (`.github/workflows/pdfs.yml`)
+## Workflow (`.github/workflows/deploy.yml`)
 
-Runs on pushes that touch site inputs (not `static/pdf/**`) and on `workflow_dispatch`.
+Runs on pushes that touch site inputs and on `workflow_dispatch`. One run per push; that run is the deploy.
 
-1. `hugo --minify --panicOnWarning`
-2. lychee link check on `public/`
-3. `python get_pdf.py --site-dir public --out static/pdf`
-4. Upload the PDFs as the `resume-pdfs` artifact
-5. `main` only: a separate `publish` job (the only one with `contents: write`) commits `static/pdf/` if it changed
+1. `build` job: `hugo --minify --panicOnWarning`, lychee link check on `public/`, `python get_pdf.py --site-dir public --out public/pdf`, upload `resume-pdfs` and `site` artifacts. This is the required status check on `main`.
+2. `deploy` job: `wrangler pages deploy public --branch <branch>`. `main` goes to production, other branches to `<branch>.auto-resume.pages.dev`. Then smoke-tests the page, `/ats/`, `/resume.json` and both PDFs. Skipped for Dependabot (no secrets).
 
-The paths filter excludes `static/pdf/**`, and GITHUB_TOKEN pushes don't trigger workflows, so the bot commit can't loop. No secrets are required.
+Secrets: `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`. Hugo and wrangler versions are pinned in the workflow `env`.
 
 ## Local development
 
@@ -67,7 +64,7 @@ hugo server                                   # http://localhost:1313
 hugo --minify                                 # production build into public/
 
 pip install -r requirements.txt && python -m playwright install chromium
-python get_pdf.py                             # renders public/ into static/pdf/
+python get_pdf.py                             # renders public/ into static/pdf/ (git-ignored)
 python get_pdf.py --base-url http://localhost:1313
 python get_pdf.py --channel chrome            # use installed Google Chrome instead
 ```
