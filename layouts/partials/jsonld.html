@@ -1,5 +1,5 @@
 {{- /* schema.org Person, built from config.toml params */ -}}
-{{- $p := site.Params -}}
+{{- $p := site.Data.resume -}}
 {{- $sameAs := slice -}}
 {{- range $p.social.list }}{{ $sameAs = $sameAs | append .url }}{{ end -}}
 {{- range $p.contact.list }}{{ if hasPrefix .url "http" }}{{ $sameAs = $sameAs | append .url }}{{ end }}{{ end -}}

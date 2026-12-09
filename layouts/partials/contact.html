@@ -1,14 +1,14 @@
 {{- $pdf := partial "pdf-names.html" . }}
 <div class="resume-contact col-12 col-md-6 col-lg-4 col-xl-3">
   <ul class="list-unstyled mb-0">
-    {{- range site.Params.contact.list }}
+    {{- range site.Data.resume.contact.list }}
     <li class="mb-2">
       {{ partial "icon.html" (dict "name" .icon "class" "me-2") }}
       {{- if .url }}<a class="resume-link" href="{{ .url | safeURL }}">{{ .text }}</a>{{ else }}{{ .text }}{{ end }}
     </li>
     {{- end }}
     <li class="mb-2">
-      {{ partial "icon.html" (dict "name" "location-dot" "class" "me-2") }}{{ site.Params.contact.location }}
+      {{ partial "icon.html" (dict "name" "location-dot" "class" "me-2") }}{{ site.Data.resume.contact.location }}
     </li>
     <li class="mb-0 d-print-none">
       {{ partial "icon.html" (dict "name" "file-pdf" "class" "me-2") }}

@@ -17,9 +17,9 @@ A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages, with P
 
 ## Resume content
 
-All content lives in `config.toml` under `[params]`: contact, social, summary, skills, experience, education, awards, talks, projects, interests.
+All content lives in `data/resume.toml` (`site.Data.resume` in templates): profile, contact, social, summary, skills, experience, education, awards, talks, projects, interests. `config.toml` holds only site settings (`params.noindex`, output formats).
 
-- `params.headshot` (`assets/images/headshot.jpg`) is the single source for the avatar, favicons, manifest icons and the generated 1200x630 link-preview card (`layouts/partials/og-image.html`).
+- `profile.photo` (`assets/images/headshot.jpg`) is the single source for the avatar, favicons, manifest icons and the generated 1200x630 link-preview card (`layouts/partials/og-image.html`).
 - `print_compact = true` on an experience entry trims it in both PDFs to its heading plus the first `print_bullets` bullets (default 2). The web page shows everything.
 - `params.noindex = true` blocks search engines but allows link-preview bots (see `layouts/robots.txt`, `layouts/index.headers`).
 
@@ -33,10 +33,11 @@ Rendered from templates on the home page (see `[outputs]` in `config.toml`):
 | `layouts/index.headers` | `/_headers` (CSP, X-Robots-Tag, caching) |
 | `layouts/index.redirects` | `/_redirects` (old PDF names, favicon.ico) |
 | `layouts/index.webmanifest` | `/site.webmanifest` |
+| `layouts/index.resumejson.json` | `/resume.json` (JSON Resume v1.0.0; dates parsed by `partials/jr-date.html`) |
 
 ## PDF outputs
 
-Written to `static/pdf/` (committed by CI on `main` only). Names derive from `params.profile.name`:
+Written to `static/pdf/` (committed by CI on `main` only). Names derive from `profile.name`:
 
 | File | Purpose |
 |---|---|
@@ -82,7 +83,8 @@ docker run --rm -v "$(pwd)":/src hugomods/hugo:exts hugo --minify
 
 | File | Purpose |
 |---|---|
-| `config.toml` | All resume content and site config |
+| `data/resume.toml` | All resume content |
+| `config.toml` | Site config, output formats, `params.noindex` |
 | `assets/scss/devresume.scss` | Styles: theme, dark mode (screen only), print layout |
 | `assets/js/darkmode.js` | Dark mode toggle (initial theme set by an inline script in `head.html`) |
 | `layouts/index.html` | Resume page (`main` block of `_default/baseof.html`) |
@@ -92,8 +94,8 @@ docker run --rm -v "$(pwd)":/src hugomods/hugo:exts hugo --minify
 
 ## Coding standards
 
-- Hugo templates: use `hugo.IsServer` / `hugo.IsProduction`, and `site.Params` rather than `.Site.Params` in partials.
-- Google Analytics: `site.Config.Services.GoogleAnalytics.ID`, loaded only when `hugo.IsProduction`.
+- Hugo templates: read content from `site.Data.resume`, site settings from `site.Params`.
+- Analytics: Cloudflare Web Analytics, injected at the edge by Pages. There is no analytics code in the templates.
 - External links in templates: always include `rel="noopener noreferrer"` with `target="_blank"`.
 - SCSS: all theme colors are variables at the top of `devresume.scss`. Print rules go in the `@media print` block there, never in `get_pdf.py`.
 - Bootstrap 5 class names only (`me-*`, `text-start`, `fw-bold`, ...). If you use a new utility group, make sure it isn't in the `map-remove($utilities, ...)` list.

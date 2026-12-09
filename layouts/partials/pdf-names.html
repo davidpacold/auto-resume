@@ -1,5 +1,5 @@
 {{- /* Shareable PDF file names derived from the profile name, e.g.
      David-Pacold-Resume.pdf / David-Pacold-Resume-ATS.pdf.
      get_pdf.py derives the same names from config.toml. */ -}}
-{{- $base := printf "%s-Resume" (replaceRE `\s+` "-" (trim site.Params.profile.name " ")) -}}
+{{- $base := printf "%s-Resume" (replaceRE `\s+` "-" (trim site.Data.resume.profile.name " ")) -}}
 {{- return dict "visual" (printf "%s.pdf" $base) "ats" (printf "%s-ATS.pdf" $base) -}}

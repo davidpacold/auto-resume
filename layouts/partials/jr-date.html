@@ -1,0 +1,11 @@
+{{- /* "Dec 2024" -> "2024-12", "2018" -> "2018", "Present"/"" -> "" (JSON Resume ISO dates) */ -}}
+{{- $s := trim . " " -}}
+{{- $months := dict "jan" "01" "feb" "02" "mar" "03" "apr" "04" "may" "05" "jun" "06" "jul" "07" "aug" "08" "sep" "09" "oct" "10" "nov" "11" "dec" "12" -}}
+{{- $out := "" -}}
+{{- with findRESubmatch `^([A-Za-z]+)\s+(\d{4})$` $s 1 -}}
+  {{- $m := index $months (lower (substr (index (index . 0) 1) 0 3)) -}}
+  {{- $out = cond (ne $m nil) (printf "%s-%s" (index (index . 0) 2) $m) (index (index . 0) 2) -}}
+{{- else -}}
+  {{- with findRE `^\d{4}$` $s 1 }}{{ $out = index . 0 }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

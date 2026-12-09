@@ -1,6 +1,6 @@
 """Render the resume to PDF with headless Chromium (Playwright).
 
-Produces two files named after the profile name in config.toml:
+Produces two files named after the profile name in data/resume.toml:
 
   <Name>-Resume.pdf      visual two-column layout (the site's print stylesheet)
   <Name>-Resume-ATS.pdf  plain single-column layout from /ats/
@@ -48,18 +48,18 @@ WORD = re.compile(r"[A-Za-z]{4,}")
 
 
 def load_profile() -> dict:
-    with open(ROOT / "config.toml", "rb") as f:
-        params = tomllib.load(f)["params"]
-    name = params["profile"]["name"].strip()
+    with open(ROOT / "data" / "resume.toml", "rb") as f:
+        resume = tomllib.load(f)
+    name = resume["profile"]["name"].strip()
     email = next(
-        (c["url"].removeprefix("mailto:") for c in params["contact"]["list"] if c["url"].startswith("mailto:")),
+        (c["url"].removeprefix("mailto:") for c in resume["contact"]["list"] if c["url"].startswith("mailto:")),
         "",
     )
-    skills = [s["title"] for s in params.get("skills", {}).get("list", [])]
+    skills = [s["title"] for s in resume.get("skills", {}).get("list", [])]
     return {
         "name": name,
         "email": email,
-        "tagline": params["profile"].get("tagline", ""),
+        "tagline": resume["profile"].get("tagline", ""),
         "keywords": ", ".join(skills),
         "basename": re.sub(r"\s+", "-", name) + "-Resume",
     }

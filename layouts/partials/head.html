@@ -1,12 +1,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  {{- $p := site.Params }}
-  {{- $fullTitle := printf "%s – Resume | %s" $p.profile.name $p.description }}
+  {{- $p := site.Data.resume }}
+  {{- $fullTitle := printf "%s – Resume | %s" $p.profile.name $p.profile.tagline }}
   <title>{{ if .IsHome }}{{ $fullTitle }}{{ else }}{{ .Title }} | {{ $p.profile.name }}{{ end }}</title>
   <meta name="description" content="{{ $p.summary.text | plainify | truncate 160 }}" />
-  <meta name="author" content="{{ $p.author }}" />
-  {{- if $p.noindex }}
+  <meta name="author" content="{{ $p.profile.name }}" />
+  {{- if site.Params.noindex }}
   <meta name="robots" content="noindex, nofollow" />
   {{- end }}
 
@@ -47,25 +47,12 @@
   <meta name="twitter:title" content="{{ $fullTitle }}" />
   <meta name="twitter:description" content="{{ $p.summary.text | plainify | truncate 200 }}" />
   <meta name="twitter:image" content="{{ $og.Permalink }}" />
-  {{- with $p.twitterName }}
-  <meta name="twitter:site" content="{{ . }}" />
-  {{- end }}
   {{ partial "jsonld.html" . }}
   {{- end }}
 
-  {{- /* Analytics only on the production build, never on `hugo server`. The PDF
-       renderer also blocks third-party requests, so CI renders don't count as visits. */}}
-  {{- if hugo.IsProduction }}
-  {{- with site.Config.Services.GoogleAnalytics.ID }}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '{{ . }}');
-  </script>
-  {{- end }}
-  {{- end }}
+  {{- /* Analytics: Cloudflare Web Analytics, injected by Cloudflare Pages at the
+       edge (enable it in the Pages project under Metrics). Nothing to load here,
+       and the PDF renderer never sees it. */}}
 
   {{- /* Self-hosted IBM Plex Sans (SIL OFL 1.1, see /fonts/OFL.txt) */}}
   <link rel="preload" href="/fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin />

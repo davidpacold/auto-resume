@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>{{ site.Params.profile.name }} – Resume (ATS)</title>
+  <title>{{ site.Data.resume.profile.name }} – Resume (ATS)</title>
   {{- /* Plain, single-column, system-font layout that applicant tracking systems
        parse reliably. Rendered to /pdf/<Name>-Resume-ATS.pdf by get_pdf.py. */}}
   <style>
@@ -44,7 +44,7 @@
   </style>
 </head>
 <body>
-  {{- $p := site.Params }}
+  {{- $p := site.Data.resume }}
   <header>
     <h1>{{ $p.profile.name }}</h1>
     <div class="tagline">{{ $p.profile.tagline }}</div>

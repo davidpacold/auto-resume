@@ -1,0 +1,84 @@
+{{- /* JSON Resume (https://jsonresume.org/schema) export of data/resume.toml */ -}}
+{{- $r := site.Data.resume -}}
+{{- $avatar := (partial "icons-raster.html" .).avatar -}}
+{{- $loc := split $r.contact.location ", " -}}
+{{- $basics := dict
+  "name" $r.profile.name
+  "label" $r.profile.tagline
+  "image" $avatar.Permalink
+  "url" site.BaseURL
+  "summary" $r.summary.text
+  "location" (dict "city" (index $loc 0) "region" (cond (gt (len $loc) 1) (index $loc 1) ""))
+-}}
+{{- range $r.contact.list -}}
+  {{- if hasPrefix .url "mailto:" }}{{ $basics = merge $basics (dict "email" (strings.TrimPrefix "mailto:" .url)) }}{{ end -}}
+{{- end -}}
+{{- $profiles := slice -}}
+{{- range $r.social.list -}}
+  {{- $u := urls.Parse .url -}}
+  {{- $network := cond (in $u.Host "github") "GitHub" (cond (in $u.Host "linkedin") "LinkedIn" $u.Host) -}}
+  {{- $profiles = $profiles | append (dict "network" $network "username" (path.Base $u.Path) "url" .url) -}}
+{{- end -}}
+{{- range $r.contact.list -}}
+  {{- if hasPrefix .url "http" }}{{ $profiles = $profiles | append (dict "network" "Blog" "url" .url) }}{{ end -}}
+{{- end -}}
+{{- $basics = merge $basics (dict "profiles" $profiles) -}}
+
+{{- $work := slice -}}
+{{- range $r.experience.list -}}
+  {{- $d := split .dates " - " -}}
+  {{- $start := partial "jr-date.html" (index $d 0) -}}
+  {{- $end := partial "jr-date.html" (index $d (sub (len $d) 1)) -}}
+  {{- $hl := slice }}{{ range .items }}{{ $hl = $hl | append .details }}{{ end -}}
+  {{- $job := dict "name" .company "position" .title "startDate" $start "summary" .details "highlights" $hl -}}
+  {{- with $end }}{{ $job = merge $job (dict "endDate" .) }}{{ end -}}
+  {{- $work = $work | append $job -}}
+{{- end -}}
+
+{{- $education := slice -}}
+{{- range $r.education.list -}}
+  {{- $deg := split .degree ", " -}}
+  {{- $d := split .dates " - " -}}
+  {{- $education = $education | append (dict
+      "institution" .university
+      "studyType" (index $deg 0)
+      "area" (cond (gt (len $deg) 1) (index $deg 1) "")
+      "startDate" (partial "jr-date.html" (index $d 0))
+      "endDate" (partial "jr-date.html" (index $d (sub (len $d) 1)))) -}}
+{{- end -}}
+
+{{- $awards := slice -}}
+{{- range $r.awards.list }}{{ $awards = $awards | append (dict "title" .name "awarder" .body "date" (partial "jr-date.html" .date)) }}{{ end -}}
+
+{{- $skills := slice -}}
+{{- range $r.skills.list -}}
+  {{- $kw := slice }}{{ range .items }}{{ $kw = $kw | append .details }}{{ end -}}
+  {{- $skills = $skills | append (dict "name" .title "keywords" $kw) -}}
+{{- end -}}
+
+{{- $projects := slice -}}
+{{- range $r.projects.list }}{{ $projects = $projects | append (dict "name" .title "description" .tagline "url" .url) }}{{ end -}}
+
+{{- $interests := slice -}}
+{{- range $r.interests.list }}{{ $interests = $interests | append (dict "name" .name) }}{{ end -}}
+
+{{- /* JSON Resume has no "talks" section; speaking engagements go under "publications". */ -}}
+{{- $talks := slice -}}
+{{- range $r.talks.list -}}
+  {{- $by := "" }}{{ range first 1 .items }}{{ $by = .body }}{{ end -}}
+  {{- $talks = $talks | append (dict "name" .name "publisher" $by) -}}
+{{- end -}}
+
+{{- dict
+  "$schema" "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json"
+  "basics" $basics
+  "work" $work
+  "education" $education
+  "awards" $awards
+  "publications" $talks
+  "skills" $skills
+  "projects" $projects
+  "interests" $interests
+  "meta" (dict "canonical" (printf "%sresume.json" site.BaseURL) "version" "v1.0.0")
+  | jsonify (dict "indent" "  ")
+-}}

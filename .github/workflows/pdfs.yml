@@ -11,6 +11,7 @@ on:
   push:
     paths:
       - config.toml
+      - data/**
       - layouts/**
       - assets/**
       - content/**
