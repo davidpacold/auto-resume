@@ -157,6 +157,11 @@
     [[talks.list.items]]
     body = "World of AI"
 
+    [[talks.list]]
+    name = "Speaker on AI in Retail at Retail IT Connect, Nashville, July 2025"
+    [[talks.list.items]]
+    body = "Retail IT Connect"
+
 
 [summary]
     enable = true
