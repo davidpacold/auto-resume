@@ -5,9 +5,9 @@ DevResume theme by Xiaoying Riley (3rd Wave Media), Hugo port by Cowboysmall
   License: Creative Commons Attribution 3.0. The site footer keeps the required
   attribution link.
 
-Bootstrap 5.0.2 (assets/scss/bootstrap/)
+Bootstrap (values and class names reused in assets/scss/_base.scss)
   https://getbootstrap.com
-  License: MIT
+  License: MIT, Copyright (c) 2011-2021 Twitter, Inc. and The Bootstrap Authors
 
 IBM Plex Sans (static/fonts/, assets/fonts/)
   https://github.com/IBM/plex

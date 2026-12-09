@@ -10,7 +10,7 @@ A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages, with P
 - **Hosting:** Cloudflare Pages (git-connected; builds the site itself)
 - **CI/CD:** GitHub Actions, `.github/workflows/pdfs.yml`
 - **PDF generation:** Playwright headless Chromium (`get_pdf.py`), rendered from the workflow's own local Hugo build served on 127.0.0.1, not from a deployed URL
-- **Styling:** Bootstrap 5.0.2 (only the parts in use) + custom SCSS (`assets/scss/devresume.scss`)
+- **Styling:** no framework. `assets/scss/_base.scss` is a small base layer (reset, grid, utilities, form switch) that keeps Bootstrap 5 class names and values. `assets/scss/devresume.scss` holds the theme.
 - **Fonts:** IBM Plex Sans, self-hosted in `static/fonts/`
 - **Icons:** inline SVG via `partial "icon.html"` (Font Awesome Free files in `assets/icons/`)
 - **Theme colors:** Primary `#291e95` (dark purple), Accent `#E8A000` (amber)
@@ -98,5 +98,5 @@ docker run --rm -v "$(pwd)":/src hugomods/hugo:exts hugo --minify
 - Analytics: Cloudflare Web Analytics, injected at the edge by Pages. There is no analytics code in the templates.
 - External links in templates: always include `rel="noopener noreferrer"` with `target="_blank"`.
 - SCSS: all theme colors are variables at the top of `devresume.scss`. Print rules go in the `@media print` block there, never in `get_pdf.py`.
-- Bootstrap 5 class names only (`me-*`, `text-start`, `fw-bold`, ...). If you use a new utility group, make sure it isn't in the `map-remove($utilities, ...)` list.
+- Utility classes follow Bootstrap 5 names (`me-*`, `text-start`, `fw-bold`, ...). Only the ones in `_base.scss` exist; add any new one there.
 - When adding third-party scripts, styles or fonts, update the CSP in `layouts/index.headers`.

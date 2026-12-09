@@ -108,50 +108,11 @@ $dark-link-color:           lighten($theme-color-primary, 42%); // >= 4.5:1 on t
 	}
 }
 
-/*************************** Variables Section ****************************/
-$gray-100: lighten($theme-text-color-primary, 65%);
-$gray-200: lighten($theme-text-color-primary, 58%);
-$gray-300: lighten($theme-text-color-primary, 52%);
-$gray-400: lighten($theme-text-color-primary, 46%);
-$gray-500: lighten($theme-text-color-primary, 40%);
-$gray-600: lighten($theme-text-color-primary, 30%);
-$gray-700: lighten($theme-text-color-primary, 20%);
-$gray-800: lighten($theme-text-color-primary, 10%);
-$gray-900: $theme-text-color-primary;
+/*************************** Base ****************************/
+$theme-text-color-muted:    lighten($theme-text-color-primary, 30%);
+$font-family-sans-serif:    'IBM Plex Sans', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-$primary:   $theme-color-primary;
-$secondary: $theme-text-color-secondary;
-
-$font-family-sans-serif: 'IBM Plex Sans', system-ui, sans-serif;
-
-/*************************** Bootstrap ****************************/
-// Only the Bootstrap parts the templates use (grid, utilities, the dark-mode switch).
-@import "bootstrap/scss/functions";
-@import "bootstrap/scss/variables";
-@import "bootstrap/scss/mixins";
-@import "bootstrap/scss/utilities";
-// Drop utility groups no template uses (keeps the inlined CSS small).
-$utilities: map-remove($utilities,
-	"align", "float", "overflow", "position", "top", "bottom", "start", "end",
-	"translate-middle", "border", "border-top", "border-end", "border-bottom",
-	"border-start", "border-color", "border-width", "width", "max-width",
-	"viewport-width", "min-viewport-width", "height", "max-height",
-	"viewport-height", "min-viewport-height", "flex", "flex-shrink", "flex-wrap",
-	"gap", "align-content", "align-self", "negative-margin", "negative-margin-x",
-	"negative-margin-y", "negative-margin-top", "negative-margin-end",
-	"negative-margin-bottom", "negative-margin-start", "font-family", "font-size",
-	"font-style", "line-height", "text-decoration", "white-space", "word-wrap",
-	"background-color", "gradient", "user-select", "pointer-events",
-	"rounded-top", "rounded-end", "rounded-bottom", "rounded-start", "visibility"
-);
-@import "bootstrap/scss/root";
-@import "bootstrap/scss/reboot";
-@import "bootstrap/scss/type";
-@import "bootstrap/scss/containers";
-@import "bootstrap/scss/grid";
-@import "bootstrap/scss/forms/form-check";
-@import "bootstrap/scss/helpers/visually-hidden";
-@import "bootstrap/scss/utilities/api";
+@import "base";
 
 
 /*************************** DevResume Styles ****************************/
