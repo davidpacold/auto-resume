@@ -1,0 +1,15 @@
+{{- /* 1200x630 link-preview card: theme-colour background, headshot on the left,
+     name and tagline on the right. Built at build time so it follows config.toml. */ -}}
+{{- $p := site.Params -}}
+{{- $bg := resources.Get "images/og-background.png" -}}
+{{- $photo := (resources.Get $p.headshot).Fill "470x470 Center" -}}
+{{- $semibold := resources.Get "fonts/IBMPlexSans-SemiBold.ttf" -}}
+{{- $regular := resources.Get "fonts/IBMPlexSans-Regular.ttf" -}}
+{{- $tagline := replace $p.profile.tagline " | " "\n" -}}
+{{- $card := $bg.Filter
+  (images.Overlay $photo 80 80)
+  (images.Text $p.profile.name (dict "font" $semibold "size" 64 "color" "#ffffff" "x" 610 "y" 190))
+  (images.Text $tagline (dict "font" $regular "size" 36 "color" "#E8A000" "x" 612 "y" 300 "linespacing" 14))
+  (images.Text (urls.Parse site.BaseURL).Host (dict "font" $regular "size" 26 "color" "#c8c8e8" "x" 612 "y" 500))
+-}}
+{{- return $card.Process "jpg q82" -}}

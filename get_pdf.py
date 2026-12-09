@@ -1,112 +1,228 @@
+"""Render the resume to PDF with headless Chromium (Playwright).
+
+Produces two files named after the profile name in config.toml:
+
+  <Name>-Resume.pdf      visual two-column layout (the site's print stylesheet)
+  <Name>-Resume-ATS.pdf  plain single-column layout from /ats/
+
+By default the script serves a local Hugo build (``public/``) on a free port, so
+the PDFs always match the commit being built. ``--base-url`` (or the
+``RESUME_URL`` environment variable) renders a running site instead, e.g.
+``hugo server`` or production.
+
+Each PDF is checked after rendering: the page loaded with HTTP 200, it fits the
+page limit, and its text layer contains the name, the email and (almost) every
+word on the page, which catches ligature or letter-spacing damage.
+
+Usage:
+  hugo --minify && python get_pdf.py                  # build, then render public/
+  python get_pdf.py --base-url http://localhost:1313  # against hugo server
+  python get_pdf.py --channel chrome                  # use installed Google Chrome
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import http.server
+import io
 import os
+import re
+import subprocess
+import sys
+import threading
+import tomllib
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser, Request, Route, sync_playwright
+from pypdf import PdfReader, PdfWriter
 
-# Fetch and normalise the base URL
-URL = os.environ.get("RESUME_URL", "")
-if not URL:
-    raise ValueError("Environment variable 'RESUME_URL' is not set.")
-_is_local = "localhost" in URL or "127.0.0.1" in URL
-if not _is_local and URL.startswith("http://"):
-    URL = URL.replace("http://", "https://", 1)
-elif not URL.startswith("http://") and not URL.startswith("https://"):
-    URL = f"https://{URL}"
-URL = URL.rstrip("/") + "/"
-
-PDF_MARGIN = {"top": "10mm", "right": "10mm", "bottom": "10mm", "left": "10mm"}
-
-# Injected before visual PDF capture:
-# - Forces light mode
-# - Hides UI-only elements using setProperty('important') to beat Bootstrap's !important
-# - Forces two-column layout via targeted CSS — Playwright PDF renderer ignores
-#   viewport width and renders at paper width (~816px), so Bootstrap's lg breakpoints
-#   never fire; we override .resume-main / .resume-aside directly instead
-PREPARE_VISUAL = """
-    document.documentElement.classList.remove('dark');
-
-    ['dark-mode-switch', 'd-print-none'].forEach(function(cls) {
-        document.querySelectorAll('.' + cls).forEach(function(el) {
-            el.style.setProperty('display', 'none', 'important');
-        });
-    });
-    document.querySelectorAll('footer').forEach(function(el) {
-        el.style.setProperty('display', 'none', 'important');
-    });
-
-    var style = document.createElement('style');
-    style.textContent = [
-        /* Remove page chrome — body background, container padding, card shadow/margin */
-        'body { background: #fff !important; }',
-        '.container { max-width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }',
-        '.resume-wrapper { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 1.5rem 2rem !important; }',
-        /* Force two-column layout */
-        '.resume-main  { flex: 0 0 66.666% !important; max-width: 66.666% !important; width: 66.666% !important; }',
-        '.resume-aside { flex: 0 0 33.333% !important; max-width: 33.333% !important; width: 33.333% !important; word-wrap: break-word !important; overflow-wrap: break-word !important; }',
-        '.resume-title   { flex: 0 0 66.666% !important; max-width: 66.666% !important; }',
-        '.resume-contact { flex: 0 0 33.333% !important; max-width: 33.333% !important; border-left: 1px solid rgba(0,0,0,0.08) !important; }',
-        /* Outer two-column row: no wrap, no negative gutters */
-        '.resume-body > .row { flex-wrap: nowrap !important; margin-left: 0 !important; margin-right: 0 !important; }',
-        /* Inner rows (eg. job title / company-dates): allow wrap so company text stays inside resume-main */
-        '.resume-main .row { margin-left: 0 !important; margin-right: 0 !important; }',
-        /* Scale down name to fit column width at paper width */
-        '.resume-name { font-size: 1.8rem !important; white-space: nowrap !important; }',
-    ].join('\\n');
-    document.head.appendChild(style);
-"""
-
-# ATS capture — just light mode; the ATS template has no UI chrome to hide
-PREPARE_ATS = """
-    document.documentElement.classList.remove('dark');
-"""
+ROOT = Path(__file__).resolve().parent
+WORD = re.compile(r"[A-Za-z]{4,}")
 
 
-def render_pdf(browser, url, output_path, prepare_script, viewport_width=1440, screen_media=True):
-    """Navigate to url and save a PDF to output_path."""
-    page = browser.new_page(viewport={"width": viewport_width, "height": 900})
-    if screen_media:
-        page.emulate_media(media="screen")
-    page.goto(url, wait_until="networkidle", timeout=60_000)
-    page.wait_for_timeout(1500)  # Allow web fonts to finish rendering
-    page.evaluate(prepare_script)
-    page.pdf(
-        path=str(output_path),
-        format="Letter",
-        margin=PDF_MARGIN,
+# --------------------------------------------------------------------------- config
+
+
+def load_profile() -> dict:
+    with open(ROOT / "config.toml", "rb") as f:
+        params = tomllib.load(f)["params"]
+    name = params["profile"]["name"].strip()
+    email = next(
+        (c["url"].removeprefix("mailto:") for c in params["contact"]["list"] if c["url"].startswith("mailto:")),
+        "",
+    )
+    skills = [s["title"] for s in params.get("skills", {}).get("list", [])]
+    return {
+        "name": name,
+        "email": email,
+        "tagline": params["profile"].get("tagline", ""),
+        "keywords": ", ".join(skills),
+        "basename": re.sub(r"\s+", "-", name) + "-Resume",
+    }
+
+
+def build_date() -> datetime:
+    """Fixed PDF dates: SOURCE_DATE_EPOCH, else the last commit, else now."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if not epoch:
+        try:
+            epoch = subprocess.run(
+                ["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True, check=True
+            ).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            epoch = ""
+    return datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
+
+
+# --------------------------------------------------------------------------- serving
+
+
+@contextmanager
+def serve_directory(directory: Path):
+    """Serve a built site on 127.0.0.1 with a free port for the duration of the block."""
+    if not (directory / "index.html").is_file():
+        sys.exit(f"error: {directory}/index.html not found - run `hugo --minify` first")
+
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):  # keep CI logs readable
+            pass
+
+    handler = functools.partial(QuietHandler, directory=str(directory))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/"
+    finally:
+        server.shutdown()
+
+
+def normalise_url(url: str) -> str:
+    host = urlparse(url if "://" in url else f"https://{url}").hostname or ""
+    if "://" not in url:
+        url = f"https://{url}"
+    if url.startswith("http://") and host not in ("localhost", "127.0.0.1"):
+        url = "https://" + url.removeprefix("http://")
+    return url.rstrip("/") + "/"
+
+
+# --------------------------------------------------------------------------- rendering
+
+
+def render(browser: Browser, url: str, out: Path, profile: dict, title: str, max_pages: int, when: datetime) -> None:
+    origin = urlparse(url).netloc
+    page = browser.new_page()
+
+    # Only load the site itself: no analytics, no third-party scripts.
+    def only_same_origin(route: Route, request: Request) -> None:
+        if urlparse(request.url).netloc == origin or request.url.startswith("data:"):
+            route.continue_()
+        else:
+            route.abort()
+
+    page.route("**/*", only_same_origin)
+    page.emulate_media(media="print", color_scheme="light")
+
+    response = page.goto(url, wait_until="load", timeout=60_000)
+    if response is None or not response.ok:
+        status = response.status if response else "no response"
+        sys.exit(f"error: {url} returned {status}")
+    page.evaluate("document.fonts.ready")
+    heading = page.locator("h1").first.inner_text(timeout=10_000)
+    if profile["name"].lower() not in heading.lower():
+        sys.exit(f"error: {url} h1 is {heading!r}, expected the profile name")
+
+    page_words = set(WORD.findall(page.locator("body").inner_text()))
+
+    pdf_bytes = page.pdf(
+        prefer_css_page_size=True,  # size and margins come from @page in the CSS
         print_background=True,
+        tagged=True,  # structure tree: reading order for screen readers and parsers
+        outline=True,  # bookmarks from headings
     )
     page.close()
-    print(f"Saved: {output_path}")
+
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf_bytes)))
+    stamp = when.strftime("D:%Y%m%d%H%M%S+00'00'")
+    writer.add_metadata(
+        {
+            "/Title": title,
+            "/Author": profile["name"],
+            "/Subject": profile["tagline"],
+            "/Keywords": profile["keywords"],
+            "/Creator": "auto-resume (Hugo + Playwright)",
+            "/CreationDate": stamp,
+            "/ModDate": stamp,
+        }
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "wb") as f:
+        writer.write(f)
+
+    verify(out, profile, page_words, max_pages)
+
+
+def verify(path: Path, profile: dict, page_words: set[str], max_pages: int) -> None:
+    reader = PdfReader(path)
+    pages = len(reader.pages)
+    text = "\n".join(p.extract_text() or "" for p in reader.pages)
+    pdf_words = set(WORD.findall(text))
+
+    problems = []
+    if pages > max_pages:
+        problems.append(f"{pages} pages (limit {max_pages})")
+    for needle in (profile["name"], profile["email"]):
+        if needle and needle.lower() not in text.lower():
+            problems.append(f"text layer is missing {needle!r}")
+    missing = sorted(page_words - pdf_words)
+    coverage = 1 - len(missing) / max(len(page_words), 1)
+    if coverage < 0.98:
+        problems.append(f"only {coverage:.0%} of page words found in the PDF text, e.g. {missing[:8]}")
+
+    print(f"{path.name}: {pages} page(s), {path.stat().st_size // 1024} KB, text coverage {coverage:.1%}")
+    if problems:
+        sys.exit(f"error: {path.name}: " + "; ".join(problems))
+
+
+# --------------------------------------------------------------------------- main
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base-url", default=os.environ.get("RESUME_URL"), help="render a running site instead of --site-dir")
+    parser.add_argument("--site-dir", type=Path, default=ROOT / "public", help="built site to serve (default: public/)")
+    parser.add_argument("--out", type=Path, default=ROOT / "static" / "pdf", help="output directory (default: static/pdf/)")
+    parser.add_argument("--channel", default=os.environ.get("PLAYWRIGHT_CHANNEL"), help="browser channel, e.g. 'chrome'")
+    parser.add_argument("--max-pages", type=int, default=3, help="page limit for the visual PDF")
+    parser.add_argument("--max-pages-ats", type=int, default=4, help="page limit for the ATS PDF")
+    args = parser.parse_args()
+
+    profile = load_profile()
+    when = build_date()
+    visual = args.out / f"{profile['basename']}.pdf"
+    ats = args.out / f"{profile['basename']}-ATS.pdf"
+
+    @contextmanager
+    def site():
+        if args.base_url:
+            yield normalise_url(args.base_url)
+        else:
+            with serve_directory(args.site_dir) as url:
+                yield url
+
+    with site() as base, sync_playwright() as p:
+        print(f"Rendering from {base}")
+        browser = p.chromium.launch(channel=args.channel) if args.channel else p.chromium.launch()
+        try:
+            render(browser, base, visual, profile, f"{profile['name']} – Resume", args.max_pages, when)
+            render(browser, f"{base}ats/", ats, profile, f"{profile['name']} – Resume (ATS)", args.max_pages_ats, when)
+        finally:
+            browser.close()
 
 
 if __name__ == "__main__":
-    os.makedirs("static_pdf", exist_ok=True)
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-
-        # Visual PDF — desktop two-column layout at 1440 px
-        render_pdf(
-            browser,
-            URL,
-            Path("static_pdf") / "resume.letter.pdf",
-            prepare_script=PREPARE_VISUAL,
-            viewport_width=1440,
-            screen_media=True,
-        )
-
-        # ATS PDF — plain single-column layout for HR / applicant tracking systems
-        render_pdf(
-            browser,
-            f"{URL}ats/",
-            Path("static_pdf") / "resume.ats.pdf",
-            prepare_script=PREPARE_ATS,
-            viewport_width=1200,
-            screen_media=False,
-        )
-
-        browser.close()
-
-    print("PDF generation complete.")
-    print(f"  Visual : static_pdf/resume.letter.pdf")
-    print(f"  ATS    : static_pdf/resume.ats.pdf")
+    main()

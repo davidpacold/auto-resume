@@ -1,12 +1,3 @@
-<!-- FontAwesome JS-->
-<script
-  defer
-  src="https://use.fontawesome.com/releases/v6.1.1/js/all.js"
-></script>
-
- {{ $darkModeJs :=
-resources.Get "js/darkmode.js" }} {{ if hugo.IsServer }}
-<script src="{{ $darkModeJs.Permalink }}"></script>
-{{ else }}
-<script src="{{ ($darkModeJs | minify | fingerprint).RelPermalink }}"></script>
-{{ end }}
+{{- with resources.Get "js/darkmode.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}

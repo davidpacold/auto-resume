@@ -1,66 +1,78 @@
-<title>{{ .Site.Title }}</title>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {{- $p := site.Params }}
+  {{- $fullTitle := printf "%s – Resume | %s" $p.profile.name $p.description }}
+  <title>{{ if .IsHome }}{{ $fullTitle }}{{ else }}{{ .Title }} | {{ $p.profile.name }}{{ end }}</title>
+  <meta name="description" content="{{ $p.summary.text | plainify | truncate 160 }}" />
+  <meta name="author" content="{{ $p.author }}" />
+  {{- if $p.noindex }}
+  <meta name="robots" content="noindex, nofollow" />
+  {{- end }}
 
-<!-- Meta -->
-<meta charset="utf-8" />
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="{{ .Site.Params.description }}" />
-<meta name="author" content="{{ .Site.Params.author }}" />
+  {{/* Apply the saved/OS theme before first paint to avoid a light flash. */}}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-<link rel="shortcut icon" href="favicon.ico" />
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-<meta name="msapplication-TileColor" content="#da532c">
-<meta name="theme-color" content="#ffffff">
+  {{- $icons := partial "icons-raster.html" . }}
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ $icons.favicon32.RelPermalink }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ $icons.apple.RelPermalink }}" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f0f14" media="(prefers-color-scheme: dark)" />
 
-<meta property="og:title" content="{{ .Site.Params.author }} – {{ .Site.Params.description }}" />
-<meta name="twitter:title" content="{{ .Site.Params.author }} – {{ .Site.Params.description }}" />
-<meta itemProp="name" content="{{ .Site.Params.author }}" />
-<meta name="application-name" content="{{ .Site.Params.author }} – {{ .Site.Params.description }}" />
-<meta property="og:site_name" content="{{ .Site.Params.author }} – {{ .Site.Params.description }}" />
+  {{- if .IsHome }}
+  <link rel="canonical" href="{{ site.BaseURL }}" />
+  {{- $og := partial "og-image.html" . }}
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="{{ $fullTitle }}" />
+  <meta property="og:description" content="{{ $p.summary.text | plainify | truncate 200 }}" />
+  <meta property="og:url" content="{{ site.BaseURL }}" />
+  <meta property="og:site_name" content="{{ $p.profile.name }}" />
+  <meta property="og:image" content="{{ $og.Permalink }}" />
+  <meta property="og:image:width" content="{{ $og.Width }}" />
+  <meta property="og:image:height" content="{{ $og.Height }}" />
+  <meta property="og:image:alt" content="{{ $p.profile.name }} – {{ $p.profile.tagline }}" />
+  <meta property="profile:first_name" content="{{ index (split $p.profile.name " ") 0 }}" />
+  <meta property="profile:last_name" content="{{ index (last 1 (split $p.profile.name " ")) 0 }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ $fullTitle }}" />
+  <meta name="twitter:description" content="{{ $p.summary.text | plainify | truncate 200 }}" />
+  <meta name="twitter:image" content="{{ $og.Permalink }}" />
+  {{- with $p.twitterName }}
+  <meta name="twitter:site" content="{{ . }}" />
+  {{- end }}
+  {{ partial "jsonld.html" . }}
+  {{- end }}
 
-<link rel="canonical" href="{{ .Site.BaseURL }}" itemProp="url" />
-<meta name="url" content="{{ .Site.BaseURL }}" />
-<meta name="twitter:url" content="{{ .Site.BaseURL }}" />
-<meta property="og:url" content="{{ .Site.BaseURL }}" />
+  {{- /* Analytics only on the production build, never on `hugo server`. The PDF
+       renderer also blocks third-party requests, so CI renders don't count as visits. */}}
+  {{- if hugo.IsProduction }}
+  {{- with site.Config.Services.GoogleAnalytics.ID }}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '{{ . }}');
+  </script>
+  {{- end }}
+  {{- end }}
 
-<meta itemProp="image" content="/{{ .Site.Params.og_image }}" />
-<meta property="og:image" content="/{{ .Site.Params.og_image }}" />
-<meta name="twitter:image" content="/{{ .Site.Params.og_image }}" />
-<meta name="twitter:image:src" content="/{{ .Site.Params.og_image }}" />
-{{ with .Site.Params.twitterName }}<meta name="twitter:site" content="{{ . }}" />{{ end }}
+  {{- /* Self-hosted IBM Plex Sans (SIL OFL 1.1, see /fonts/OFL.txt) */}}
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-600.woff2" as="font" type="font/woff2" crossorigin />
 
-<meta name="twitter:card" content="summary_large_image" />
-<meta property="og:type" content="website" />
-<meta itemProp="description" content="{{ .Site.Params.description }}" />
-<meta property="og:description" content="{{ .Site.Params.description }}" />
-<meta name="twitter:description" content="{{ .Site.Params.description }}" />
-
-<!-- Google Analytics -->
-{{- with site.Config.Services.GoogleAnalytics.ID }}
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', '{{ . }}');
-</script>
-{{- end }}
-
-<!-- Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link
-  rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap"
-/>
-
-<!-- Theme SCSS -->
-{{ with resources.Get "scss/devresume.scss" | toCSS | minify | fingerprint }}
-<style>
-   {{ .Content|safeCSS }}
-</style>
-{{ end }}
+  {{- with resources.Get "scss/devresume.scss" | css.Sass (dict "outputStyle" "compressed") }}
+  <style>{{ .Content | safeCSS }}</style>
+  {{- end }}
+</head>

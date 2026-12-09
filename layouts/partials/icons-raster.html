@@ -1,0 +1,12 @@
+{{- /* Avatar, favicon, touch and manifest icons, generated from the headshot so
+     they stay in sync with it. Hugo's image processing also strips EXIF metadata.
+     Small icons use a tighter crop around the face so it stays recognisable. */ -}}
+{{- $src := resources.Get site.Params.headshot -}}
+{{- $face := $src.Crop "1300x1300 Center" -}}
+{{- return dict
+  "favicon32" ($face.Resize "32x32 png")
+  "apple" ($face.Resize "180x180 png")
+  "icon192" ($face.Resize "192x192 png")
+  "icon512" ($face.Resize "512x512 png")
+  "avatar" ($src.Fill "240x240 Center webp q82")
+-}}

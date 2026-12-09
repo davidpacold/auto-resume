@@ -1,135 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ site.Language.LanguageCode | default "en" }}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>{{ .Site.Params.profile.name }}</title>
+  <title>{{ site.Params.profile.name }} – Resume (ATS)</title>
+  {{- /* Plain, single-column, system-font layout that applicant tracking systems
+       parse reliably. Rendered to /pdf/<Name>-Resume-ATS.pdf by get_pdf.py. */}}
   <style>
+    @page { size: letter; margin: 0.6in 0.7in; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Arial, Helvetica, sans-serif;
       font-size: 11pt;
+      line-height: 1.4;
       color: #000;
       background: #fff;
-      padding: 0.6in;
-      line-height: 1.45;
+      hyphens: manual;
+      font-variant-ligatures: none;
     }
-    h1 { font-size: 20pt; font-weight: bold; margin-bottom: 3px; }
-    .tagline { font-size: 11pt; margin-bottom: 5px; }
-    .contact { font-size: 10pt; color: #222; margin-bottom: 14px; }
-    .section {
-      margin-top: 14px;
-      margin-bottom: 4px;
-    }
-    .section-title {
+    @media screen { body { max-width: 8.5in; margin: 0 auto; padding: 0.6in 0.7in; } }
+    a { color: inherit; text-decoration: none; }
+    h1 { font-size: 20pt; margin-bottom: 2px; }
+    .tagline { margin-bottom: 4px; }
+    .contact { font-size: 10pt; margin-bottom: 12px; }
+    h2 {
       font-size: 11pt;
-      font-weight: bold;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       border-bottom: 1.5px solid #000;
       padding-bottom: 2px;
-      margin-bottom: 8px;
+      margin: 14px 0 8px;
+      break-after: avoid;
     }
-    /* Skills */
-    .skill-group { margin-bottom: 5px; }
-    .skill-title { font-weight: bold; }
-    /* Experience */
-    .job { margin-bottom: 10px; }
-    .job-title { font-weight: bold; font-size: 11pt; }
-    .job-meta { font-size: 10pt; color: #333; margin-bottom: 3px; }
-    .job-desc { margin: 3px 0 4px; }
+    h3 { font-size: 11pt; break-after: avoid; }
+    .meta { font-size: 10pt; color: #333; margin-bottom: 3px; break-after: avoid; }
+    .job, .entry { margin-bottom: 10px; }
+    .skill-group, .edu-item { margin-bottom: 4px; }
     ul { padding-left: 18px; margin: 4px 0; }
-    li { margin-bottom: 2px; }
-    /* Education */
-    .edu-item { margin-bottom: 5px; }
-    /* Awards */
-    .award-list li { margin-bottom: 3px; }
+    li { margin-bottom: 2px; break-inside: avoid; }
+    p { orphans: 3; widows: 3; margin: 3px 0 4px; }
+    .nw, .contact span { white-space: nowrap; }
   </style>
 </head>
 <body>
+  {{- $p := site.Params }}
+  <header>
+    <h1>{{ $p.profile.name }}</h1>
+    <div class="tagline">{{ $p.profile.tagline }}</div>
+    <div class="contact">
+      {{- $parts := slice }}
+      {{- range $p.contact.list }}
+        {{- if .url }}{{ $parts = $parts | append (printf `<span><a href="%s">%s</a></span>` .url .text) }}{{ else }}{{ $parts = $parts | append (printf `<span>%s</span>` .text) }}{{ end }}
+      {{- end }}
+      {{- range $p.social.list }}
+        {{- $parts = $parts | append (printf `<span><a href="%s">%s</a></span>` .url .title) }}
+      {{- end }}
+      {{- $parts = $parts | append (printf `<span>%s</span>` $p.contact.location) }}
+      {{ delimit $parts " | " | safeHTML }}
+    </div>
+  </header>
 
-  <h1>{{ .Site.Params.profile.name }}</h1>
-  <div class="tagline">{{ .Site.Params.profile.tagline }}</div>
-  <div class="contact">
-    {{- $items := .Site.Params.contact.list -}}
-    {{- range $i, $item := $items -}}
-    {{- if $i }} | {{ end -}}
-    {{ $item.text }}
-    {{- end }} | {{ .Site.Params.contact.location }}
-  </div>
-
-  {{- if .Site.Params.summary.enable }}
-  <div class="section">
-    <div class="section-title">Summary</div>
-    <p>{{ .Site.Params.summary.text }}</p>
-  </div>
+  {{- if $p.summary.enable }}
+  <section>
+    <h2>{{ i18n "summary" }}</h2>
+    <p>{{ partial "ats-text.html" $p.summary.text }}</p>
+  </section>
   {{- end }}
 
-  {{- if .Site.Params.skills.enable }}
-  <div class="section">
-    <div class="section-title">Skills</div>
-    {{- range .Site.Params.skills.list }}
+  {{- if $p.skills.enable }}
+  <section>
+    <h2>{{ i18n "skills" }}</h2>
+    {{- range $p.skills.list }}
     <div class="skill-group">
-      <span class="skill-title">{{ .title }}:</span>
-      {{- range $i, $item := .items -}}
-      {{- if $i }}; {{ end }} {{ $item.details }}
-      {{- end }}
+      <strong>{{ .title }}:</strong>
+      {{- range $i, $item := .items }}{{ if $i }};{{ end }} {{ partial "ats-text.html" $item.details }}{{ end }}
     </div>
     {{- end }}
-  </div>
+  </section>
   {{- end }}
 
-  {{- if .Site.Params.experience.enable }}
-  <div class="section">
-    <div class="section-title">Work Experience</div>
-    {{- range .Site.Params.experience.list }}
+  {{- if $p.experience.enable }}
+  <section>
+    <h2>{{ i18n "experiences" }}</h2>
+    {{- range $p.experience.list }}
+    {{- $compact := .print_compact | default false }}
+    {{- $keep := .print_bullets | default 2 }}
     <div class="job">
-      <div class="job-title">{{ .title }}</div>
-      <div class="job-meta">{{ .company }} | {{ .dates }}</div>
-      {{- if .details }}<div class="job-desc">{{ .details }}</div>{{ end }}
-      {{- if .items }}
+      <h3>{{ .title }}</h3>
+      <div class="meta">{{ .company }} | {{ .dates }}</div>
+      {{- if and .details (not $compact) }}<p>{{ partial "ats-text.html" .details }}</p>{{ end }}
+      {{- with .items }}
       <ul>
-        {{- range .items }}<li>{{ .details }}</li>{{ end }}
+        {{- range $i, $item := . }}{{ if or (not $compact) (lt $i $keep) }}<li>{{ partial "ats-text.html" $item.details }}</li>{{ end }}{{ end }}
       </ul>
       {{- end }}
     </div>
     {{- end }}
-  </div>
+  </section>
   {{- end }}
 
-  {{- if .Site.Params.education.enable }}
-  <div class="section">
-    <div class="section-title">Education</div>
-    {{- range .Site.Params.education.list }}
-    <div class="edu-item">
-      <strong>{{ .degree }}</strong> — {{ .university }}{{ if .dates }}, {{ .dates }}{{ end }}
-    </div>
+  {{- if $p.education.enable }}
+  <section>
+    <h2>{{ i18n "education" }}</h2>
+    {{- range $p.education.list }}
+    <div class="edu-item"><strong>{{ .degree }}</strong>, {{ .university }}{{ with .dates }}, {{ . }}{{ end }}</div>
     {{- end }}
-  </div>
+  </section>
   {{- end }}
 
-  {{- if .Site.Params.awards.enable }}
-  <div class="section">
-    <div class="section-title">Awards &amp; Recognition</div>
-    <ul class="award-list">
-      {{- range .Site.Params.awards.list }}
-      <li>{{ .name }}{{ if .body }} — {{ .body }}{{ end }}{{ if .date }}, {{ .date }}{{ end }}</li>
+  {{- if $p.awards.enable }}
+  <section>
+    <h2>{{ i18n "awards_long" }}</h2>
+    <ul>
+      {{- range $p.awards.list }}
+      <li>{{ .name }}{{ with .body }}, {{ . }}{{ end }}{{ with .date }}, {{ . }}{{ end }}</li>
       {{- end }}
     </ul>
-  </div>
+  </section>
   {{- end }}
 
-  {{- if .Site.Params.talks.enable }}
-  <div class="section">
-    <div class="section-title">Speaking</div>
+  {{- if $p.talks.enable }}
+  <section>
+    <h2>{{ i18n "speaking" }}</h2>
     <ul>
-      {{- range .Site.Params.talks.list }}
+      {{- range $p.talks.list }}
       <li>{{ .name }}</li>
       {{- end }}
     </ul>
-  </div>
+  </section>
   {{- end }}
 
+  {{- if $p.projects.enable }}
+  <section>
+    <h2>{{ i18n "projects" }}</h2>
+    {{- range $p.projects.list }}
+    <div class="entry">
+      <h3><a href="{{ .url }}">{{ .title }}</a></h3>
+      <div class="meta">{{ .tagline }} ({{ .meta }}) | <a href="{{ .url }}">{{ .url | replaceRE `^https?://` "" }}</a></div>
+    </div>
+    {{- end }}
+  </section>
+  {{- end }}
 </body>
 </html>

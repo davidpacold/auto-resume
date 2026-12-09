@@ -1,3 +1,37 @@
 {{ define "main" }}
+<article>
+  {{ partial "header.html" . }}
 
+  <hr />
+
+  {{ if site.Params.summary.enable }}{{ partial "summary.html" . }}{{ end }}
+
+  <hr />
+
+  <div class="resume-body">
+    <div class="row">
+      {{/* The sidebar comes first in the DOM so that, in print, it can float
+           right and the experience column flows underneath it once it ends.
+           On screen, order-last keeps it in the right-hand column / at the bottom. */}}
+      {{ partial "sidebar.html" . }}
+
+      <div class="resume-main col-12 col-lg-8 col-xl-9 pe-0 pe-lg-5">
+        {{ if site.Params.experience.enable }}{{ partial "experience.html" . }}{{ end }}
+        {{ if site.Params.projects.enable }}{{ partial "projects.html" . }}{{ end }}
+      </div>
+      <!--//resume-main-->
+    </div>
+    <!--//row-->
+  </div>
+  <!--//resume-body-->
+
+  <hr />
+
+  {{ if site.Params.social.enable }}{{ partial "social.html" . }}{{ end }}
+
+  <p class="print-footer d-none d-print-block">
+    Latest version: <a href="{{ site.BaseURL }}">{{ (urls.Parse site.BaseURL).Host }}</a>
+    · Updated {{ now.Format "Jan 2006" }}
+  </p>
+</article>
 {{ end }}

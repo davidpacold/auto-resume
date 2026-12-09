@@ -11,124 +11,100 @@ $theme-color-primary:       #291e95;
 $theme-color-accent:        #E8A000;
 $theme-text-color-primary:  #1a1a2e;
 $theme-text-color-secondary: lighten($theme-text-color-primary, 20%);
-$theme-text-color-light:    lighten($theme-text-color-primary, 45%);
+$theme-text-color-light:    lighten($theme-text-color-primary, 35%); // >= 4.5:1 on white
 $theme-border-color:        lighten($theme-text-color-primary, 65%);
 $background:                #ffffff;
+$dark-link-color:           lighten($theme-color-primary, 42%); // >= 4.5:1 on the dark card
 
 /*************************** Dark Mode ****************************/
-.dark {
-	body {
-		background: #0f0f14;
-		color: #c8c8d8;
-	}
-
-	.resume-wrapper {
-		background: #1a1a24;
-		border-color: rgba(255,255,255,0.05);
-		box-shadow: 0 2rem 5rem rgba(0,0,0,0.6) !important;
-	}
-
-	.resume-section-heading {
-		color: $theme-color-accent;
-		&:before {
-			background: $theme-color-accent;
+// Screen only: printing (Cmd+P or the PDF renderer) always uses the light theme.
+@media screen {
+	.dark {
+		body {
+			background: #0f0f14;
+			color: #c8c8d8;
 		}
-	}
 
-	.resume-name {
-		color: #ffffff;
-	}
+		.resume-wrapper {
+			background: #1a1a24;
+			border-color: rgba(255,255,255,0.05);
+			box-shadow: 0 2rem 5rem rgba(0,0,0,0.6) !important;
+		}
 
-	.resume-tagline {
-		color: rgba(255,255,255,0.55);
-	}
-
-	.hr, .resume-contact, .resume-aside {
-		border-left: 1px solid rgba(255,255,255,0.07);
-	}
-
-	a, a.theme-link, a.resume-link {
-		color: lighten($theme-color-primary, 30%);
-		&:hover, &:focus {
+		.resume-section-heading {
 			color: $theme-color-accent;
-			background: transparent;
-			text-decoration-color: $theme-color-accent;
+			&:before {
+				background: $theme-color-accent;
+			}
 		}
-	}
 
-	.resume-main, .resume-degree, .resume-degree-org,
-	.resume-degree-time, .text-muted, .item-title, .item-meta {
-		color: #c8c8d8 !important;
-	}
-
-	h1, h2, h3, h4, h5, h6 {
-		color: #e8e8f0;
-	}
-
-	.shadow-lg {
-		box-shadow: 0 2rem 5rem rgba(0,0,0,0.6) !important;
-	}
-
-	.resume-main .item {
-		&:hover {
-			background: rgba(255,255,255,0.03);
+		.resume-name {
+			color: #ffffff;
 		}
-	}
 
-	.item-heading {
-		border-left-color: rgba(232, 160, 0, 0.4);
-	}
+		.resume-tagline, .theme-switch-label {
+			color: rgba(255,255,255,0.65);
+		}
 
-	.form-check-input {
-		background-color: rgba(255,255,255,0.1);
-		border-color: rgba(255,255,255,0.2);
+		hr {
+			color: rgba(255,255,255,0.25);
+		}
+
+		a, a.theme-link, a.resume-link {
+			color: $dark-link-color;
+			&:hover, &:focus {
+				color: $theme-color-accent;
+				background: transparent;
+				text-decoration-color: $theme-color-accent;
+			}
+		}
+
+		.pdf-link {
+			color: #e8e8f0;
+		}
+
+		.resume-main, .resume-degree, .resume-degree-org,
+		.resume-degree-time, .text-muted, .item-title, .item-meta {
+			color: #c8c8d8 !important;
+		}
+
+		h1, h2, h3, h4, h5, h6 {
+			color: #e8e8f0;
+		}
+
+		.shadow-lg {
+			box-shadow: 0 2rem 5rem rgba(0,0,0,0.6) !important;
+		}
+
+		.resume-main .item {
+			&:hover {
+				background: rgba(255,255,255,0.03);
+			}
+			&:before {
+				border-color: #1a1a24;
+			}
+		}
+
+		.item-heading {
+			border-left-color: rgba(232, 160, 0, 0.4);
+		}
+
+		.form-check-input {
+			background-color: rgba(255,255,255,0.1);
+			border-color: rgba(255,255,255,0.2);
+		}
 	}
 }
 
-/*************************** Print ****************************/
-@media print {
-	html, body, * {
-		visibility: hidden;
+@media screen and (min-width: 768px) {
+	.dark .resume-contact {
+		border-left-color: rgba(255,255,255,0.07);
 	}
+}
 
-	.dark-mode-switch {
-		display: none !important;
-	}
-
-	.resume-wrapper * {
-		visibility: visible;
-	}
-
-	.resume-wrapper {
-		position: absolute;
-		left: 0;
-		top: 0;
-		box-shadow: none !important;
-		border: none !important;
-	}
-
-	// Tighten spacing for print
-	.resume-main .item {
-		margin-bottom: 0.6rem !important;
-	}
-
-	.item-content {
-		font-size: 0.8rem !important;
-		line-height: 1.5 !important;
-	}
-
-	.resume-intro {
-		padding-top: 0.5rem !important;
-		padding-bottom: 0.5rem !important;
-	}
-
-	hr {
-		margin: 0.5rem 0 !important;
-	}
-
-	@page {
-		margin: 1.5cm;
-		size: letter;
+@media screen and (min-width: 992px) {
+	.dark .resume-aside {
+		border-left-color: rgba(255,255,255,0.07);
 	}
 }
 
@@ -149,10 +125,73 @@ $secondary: $theme-text-color-secondary;
 $font-family-sans-serif: 'IBM Plex Sans', system-ui, sans-serif;
 
 /*************************** Bootstrap ****************************/
-@import "bootstrap/scss/bootstrap.scss";
+// Only the Bootstrap parts the templates use (grid, utilities, the dark-mode switch).
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+// Drop utility groups no template uses (keeps the inlined CSS small).
+$utilities: map-remove($utilities,
+	"align", "float", "overflow", "position", "top", "bottom", "start", "end",
+	"translate-middle", "border", "border-top", "border-end", "border-bottom",
+	"border-start", "border-color", "border-width", "width", "max-width",
+	"viewport-width", "min-viewport-width", "height", "max-height",
+	"viewport-height", "min-viewport-height", "flex", "flex-shrink", "flex-wrap",
+	"gap", "align-content", "align-self", "negative-margin", "negative-margin-x",
+	"negative-margin-y", "negative-margin-top", "negative-margin-end",
+	"negative-margin-bottom", "negative-margin-start", "font-family", "font-size",
+	"font-style", "line-height", "text-decoration", "white-space", "word-wrap",
+	"background-color", "gradient", "user-select", "pointer-events",
+	"rounded-top", "rounded-end", "rounded-bottom", "rounded-start", "visibility"
+);
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/forms/form-check";
+@import "bootstrap/scss/helpers/visually-hidden";
+@import "bootstrap/scss/utilities/api";
 
 
 /*************************** DevResume Styles ****************************/
+
+/*********** Fonts (self-hosted IBM Plex Sans, SIL OFL 1.1) **********/
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 300;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-sans-latin-300.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-sans-latin-400.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-sans-latin-500.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-sans-latin-600.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-sans-latin-700.woff2') format('woff2');
+}
 
 /*********** Base **********/
 body {
@@ -180,22 +219,6 @@ a.theme-link {
 	}
 }
 
-.btn {
-	font-weight: 600;
-	padding: .375rem 1rem;
-	height: 2.5rem;
-	font-size: 0.9rem;
-	letter-spacing: 0.03em;
-}
-
-.btn:focus, .btn.focus {
-	box-shadow: none !important;
-}
-
-.btn-primary {
-	color: #fff;
-}
-
 /*********** Resume Wrapper **********/
 .resume-wrapper {
 	border: 1px solid rgba(0, 0, 0, 0.06);
@@ -203,9 +226,8 @@ a.theme-link {
 	transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
-.d-flex {
+.dark-mode-switch {
 	justify-content: flex-end;
-	display: flex;
 }
 
 /*********** Section Headings **********/
@@ -253,8 +275,10 @@ a.theme-link {
 
 /*********** Contact **********/
 .resume-contact {
-	border-left: 1px solid rgba(0, 0, 0, 0.08);
 	font-size: 0.8rem;
+	@media (min-width: 768px) {
+		border-left: 1px solid rgba(0, 0, 0, 0.08);
+	}
 }
 
 a.resume-link {
@@ -330,7 +354,9 @@ a.resume-link {
 
 /*********** Aside **********/
 .resume-aside {
-	border-left: 1px solid rgba(0, 0, 0, 0.08);
+	@media (min-width: 992px) {
+		border-left: 1px solid rgba(0, 0, 0, 0.08);
+	}
 
 	.item {
 		font-size: 0.85rem;
@@ -376,7 +402,7 @@ a.resume-link {
 	border-color: $theme-color-primary;
 }
 
-.custom-control-label {
+.theme-switch-label {
 	font-size: 0.75rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -387,27 +413,229 @@ a.resume-link {
 }
 
 /*********** Footer **********/
-.fa-heart {
+.icon-heart {
 	color: $theme-color-accent;
 }
 
-/*********** Responsive **********/
-@media (max-width: 991.98px) {
-	.resume-aside {
-		border-left: 0;
-	}
+
+/*********** Icons (inline SVG) **********/
+.icon {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	vertical-align: -0.2em;
+	fill: currentColor;
 }
 
-@media (max-width: 767.98px) {
-	.resume-contact {
-		border-left: 0;
-	}
+.icon-lg {
+	width: 2em;
+	height: 2em;
+	vertical-align: -0.6em;
+}
 
+/*********** Responsive **********/
+@media (max-width: 767.98px) {
 	.resume-name {
 		font-size: 2rem;
 	}
 
 	.resume-main .item {
 		padding-left: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after {
+		transition: none !important;
+	}
+
+	.resume-main .item:hover,
+	.resume-main .item:hover:before {
+		transform: none;
+	}
+}
+
+/*************************** Print ****************************/
+// The single source of print layout: used by browser Cmd+P and by get_pdf.py
+// (which renders with print media and injects nothing).
+@media print {
+	@page {
+		size: letter;
+		margin: 0.5in 0.55in;
+	}
+
+	html {
+		font-size: 12.5px;
+	}
+
+	body {
+		background: #fff;
+		color: $theme-text-color-primary;
+		// Ligatures (fi, fl) break text extraction in PDF readers and ATS parsers.
+		font-variant-ligatures: none;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	.container {
+		max-width: none;
+		padding: 0 !important;
+	}
+
+	.resume-wrapper {
+		box-shadow: none !important;
+		border: 0;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	hr {
+		margin: 0.6rem 0;
+	}
+
+	// Wide letter-spacing makes extracted text read "W O R K".
+	.resume-section-heading {
+		letter-spacing: 0.06em;
+		break-after: avoid;
+	}
+
+	.resume-name {
+		font-size: 2.3rem;
+		letter-spacing: 0.04em;
+	}
+
+	// Header: name left, contact details right
+	.resume-header .row {
+		flex-wrap: nowrap;
+		margin: 0;
+	}
+
+	.resume-title {
+		flex: 1 1 auto;
+		width: auto;
+		padding-left: 0;
+	}
+
+	.resume-contact {
+		flex: 0 0 34%;
+		width: 34%;
+		border-left: 1px solid rgba(0, 0, 0, 0.12);
+		padding-left: 1rem;
+	}
+
+	.resume-intro {
+		padding: 0.25rem 0 !important;
+		line-height: 1.6;
+	}
+
+	// Body: the sidebar floats right and experience flows underneath it once it
+	// ends, so later pages use the full width instead of leaving an empty column.
+	.resume-body > .row {
+		display: block;
+		margin: 0;
+	}
+
+	.resume-aside {
+		float: right;
+		width: 34%;
+		margin: 0 0 1rem 1.5rem;
+		padding: 0 0 0 1rem !important;
+		border-left: 1px solid rgba(0, 0, 0, 0.12);
+	}
+
+	.resume-main {
+		width: auto;
+		padding: 0 !important;
+	}
+
+	.resume-body::after {
+		content: "";
+		display: block;
+		clear: both;
+	}
+
+	.resume-main .item {
+		margin-bottom: 0.7rem !important;
+
+		&:hover {
+			transform: none;
+		}
+	}
+
+	// Job title left, company and dates right, on one line
+	.item-heading {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: baseline;
+		margin: 0 0 0.25rem;
+		break-inside: avoid;
+		break-after: avoid;
+
+		> .item-title {
+			flex: 1 1 auto;
+			width: auto;
+			padding: 0;
+			margin: 0 !important;
+		}
+
+		> .item-meta {
+			flex: 0 0 auto;
+			width: auto;
+			padding: 0 0 0 0.75rem;
+			text-align: right !important;
+			white-space: nowrap;
+		}
+	}
+
+	.item-content {
+		font-size: 0.95rem;
+		line-height: 1.5;
+
+		p {
+			margin-bottom: 0.3rem;
+		}
+	}
+
+	.resume-list {
+		margin-bottom: 0;
+		padding-left: 1.1rem;
+	}
+
+	li {
+		break-inside: avoid;
+	}
+
+	p {
+		orphans: 3;
+		widows: 3;
+	}
+
+	.resume-aside .item,
+	.resume-education-list,
+	.resume-awards-list,
+	.resume-interests-list {
+		font-size: 0.92rem;
+	}
+
+	.resume-awards-list li,
+	.resume-education-list li {
+		margin-bottom: 0.5rem !important;
+	}
+
+	.resume-skills-list li {
+		margin-bottom: 0.3rem !important;
+	}
+
+	.resume-footer {
+		break-inside: avoid;
+	}
+
+	.print-footer {
+		margin: 0.75rem 0 0;
+		font-size: 0.85rem;
+		text-align: center;
+		color: $theme-text-color-light;
 	}
 }

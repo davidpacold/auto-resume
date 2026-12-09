@@ -1,16 +1,14 @@
 <section class="education-section py-3">
-  <h3 class="text-uppercase resume-section-heading mb-4">
-    {{ i18n "education" }}
-  </h3>
+  <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "education" }}</h2>
 
   <ul class="list-unstyled resume-education-list">
-    {{ range .Site.Params.education.list }}
+    {{- range site.Params.education.list }}
     <li class="mb-3">
-      <div class="resume-degree font-weight-bold">{{ .degree }}</div>
+      <div class="resume-degree fw-bold">{{ .degree }}</div>
       <div class="resume-degree-org text-muted">{{ .university }}</div>
       <div class="resume-degree-time text-muted">{{ .dates }}</div>
     </li>
-    {{ end }}
+    {{- end }}
   </ul>
 </section>
 <!--//education-section-->

@@ -1,0 +1,19 @@
+{{- if site.Params.noindex -}}
+# Search engines are kept out on purpose (params.noindex in config.toml).
+# Link-preview bots are allowed so shared links still unfurl with a card.
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: Twitterbot
+User-agent: facebookexternalhit
+User-agent: Discordbot
+User-agent: WhatsApp
+User-agent: TelegramBot
+Allow: /
+
+User-agent: *
+Disallow: /
+{{- else -}}
+User-agent: *
+Disallow: /ats/
+{{- end }}
