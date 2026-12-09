@@ -4,7 +4,7 @@
 
   <hr />
 
-  {{ if site.Params.summary.enable }}{{ partial "summary.html" . }}{{ end }}
+  {{ if site.Data.resume.summary.enable }}{{ partial "summary.html" . }}{{ end }}
 
   <hr />
 
@@ -16,8 +16,8 @@
       {{ partial "sidebar.html" . }}
 
       <div class="resume-main col-12 col-lg-8 col-xl-9 pe-0 pe-lg-5">
-        {{ if site.Params.experience.enable }}{{ partial "experience.html" . }}{{ end }}
-        {{ if site.Params.projects.enable }}{{ partial "projects.html" . }}{{ end }}
+        {{ if site.Data.resume.experience.enable }}{{ partial "experience.html" . }}{{ end }}
+        {{ if site.Data.resume.projects.enable }}{{ partial "projects.html" . }}{{ end }}
       </div>
       <!--//resume-main-->
     </div>
@@ -27,7 +27,7 @@
 
   <hr />
 
-  {{ if site.Params.social.enable }}{{ partial "social.html" . }}{{ end }}
+  {{ if site.Data.resume.social.enable }}{{ partial "social.html" . }}{{ end }}
 
   <p class="print-footer d-none d-print-block">
     Latest version: <a href="{{ site.BaseURL }}">{{ (urls.Parse site.BaseURL).Host }}</a>

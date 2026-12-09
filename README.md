@@ -13,12 +13,13 @@ Built with Hugo, hosted on Cloudflare Pages, with the PDFs rendered by Playwrigh
 | Web resume | `/` |
 | Visual PDF (two-column, for people) | `/pdf/David-Pacold-Resume.pdf` |
 | ATS PDF (plain single-column, for applicant tracking systems) | `/pdf/David-Pacold-Resume-ATS.pdf` |
+| [JSON Resume](https://jsonresume.org) export | `/resume.json` |
 
-The PDF names come from `params.profile.name`. The old `/pdf/resume.letter.pdf` and `/pdf/resume.ats.pdf` URLs redirect to them.
+The PDF names come from `profile.name` in `data/resume.toml`. The old `/pdf/resume.letter.pdf` and `/pdf/resume.ats.pdf` URLs redirect to them.
 
 ## How it works
 
-1. Edit `config.toml`. All resume content lives under `[params]`.
+1. Edit `data/resume.toml`, which holds all resume content. `config.toml` holds site settings only.
 2. Push a branch. GitHub Actions builds the site, checks links, renders both PDFs from that build, checks them (page count, text layer), and uploads them as a `resume-pdfs` artifact on the workflow run. Cloudflare Pages deploys a preview of the site.
 3. Merge to `main`. Cloudflare deploys production, and the workflow renders the PDFs again and commits them to `static/pdf/`, which Cloudflare then deploys.
 
@@ -26,7 +27,11 @@ The visual PDF is the site's own `@media print` stylesheet, so **Cmd+P in a brow
 
 ### Keeping the PDF short
 
-Set `print_compact = true` on an `[[params.experience.list]]` entry to show only its heading and first `print_bullets` bullets (default 2) in the PDFs. The web page still shows everything.
+Set `print_compact = true` on an `[[experience.list]]` entry to show only its heading and first `print_bullets` bullets (default 2) in the PDFs. The web page still shows everything.
+
+### Analytics
+
+Cloudflare Web Analytics: no cookies, and nothing in the templates. Enable it on the Pages project under **Metrics → Web Analytics** and Cloudflare injects the beacon at the edge. The CSP in `layouts/index.headers` allows it.
 
 ### Search engines
 

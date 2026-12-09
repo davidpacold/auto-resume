@@ -7,8 +7,8 @@
   </div>
 
   <div class="row align-items-center">
-    {{ if site.Params.profile.enable }}{{ partial "profile.html" . }}{{ end }}
-    {{ if site.Params.contact.enable }}{{ partial "contact.html" . }}{{ end }}
+    {{ if site.Data.resume.profile.enable }}{{ partial "profile.html" . }}{{ end }}
+    {{ if site.Data.resume.contact.enable }}{{ partial "contact.html" . }}{{ end }}
   </div>
   <!--//row-->
 </header>

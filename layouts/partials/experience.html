@@ -1,7 +1,7 @@
 <section class="work-section py-3">
   <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "experiences" }}</h2>
 
-  {{- range site.Params.experience.list }}
+  {{- range site.Data.resume.experience.list }}
   {{- $compact := .print_compact | default false }}
   {{- $keep := .print_bullets | default 2 }}
   <div class="item mb-3{{ if $compact }} item-compact{{ end }}">

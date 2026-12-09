@@ -2,7 +2,7 @@
   <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "education" }}</h2>
 
   <ul class="list-unstyled resume-education-list">
-    {{- range site.Params.education.list }}
+    {{- range site.Data.resume.education.list }}
     <li class="mb-3">
       <div class="resume-degree fw-bold">{{ .degree }}</div>
       <div class="resume-degree-org text-muted">{{ .university }}</div>

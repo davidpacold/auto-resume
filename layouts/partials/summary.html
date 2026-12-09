@@ -1,17 +1,17 @@
 <section class="resume-intro py-3" aria-label="Summary">
   <div class="d-flex flex-column flex-md-row align-items-center">
-    {{- with site.Params.headshot }}
+    {{- with site.Data.resume.profile.photo }}
     {{- $avatar := (partial "icons-raster.html" $).avatar }}
     <img
       class="resume-profile-image mb-3 mb-md-0 me-md-5 rounded-circle mx-auto mx-md-0 d-print-none"
       src="{{ $avatar.RelPermalink }}"
       width="120"
       height="120"
-      alt="Portrait of {{ site.Params.profile.name }}"
+      alt="Portrait of {{ site.Data.resume.profile.name }}"
     />
     {{- end }}
     <div class="flex-grow-1 text-start">
-      <p class="mb-0">{{ site.Params.summary.text | markdownify }}</p>
+      <p class="mb-0">{{ site.Data.resume.summary.text | markdownify }}</p>
     </div>
   </div>
 </section>

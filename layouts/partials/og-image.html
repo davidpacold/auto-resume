@@ -1,8 +1,8 @@
 {{- /* 1200x630 link-preview card: theme-colour background, headshot on the left,
      name and tagline on the right. Built at build time so it follows config.toml. */ -}}
-{{- $p := site.Params -}}
+{{- $p := site.Data.resume -}}
 {{- $bg := resources.Get "images/og-background.png" -}}
-{{- $photo := (resources.Get $p.headshot).Fill "470x470 Center" -}}
+{{- $photo := (resources.Get $p.profile.photo).Fill "470x470 Center" -}}
 {{- $semibold := resources.Get "fonts/IBMPlexSans-SemiBold.ttf" -}}
 {{- $regular := resources.Get "fonts/IBMPlexSans-Regular.ttf" -}}
 {{- $tagline := replace $p.profile.tagline " | " "\n" -}}
