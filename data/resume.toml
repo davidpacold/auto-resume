@@ -28,7 +28,7 @@
     [[skills.list]]
     title = "AI & Cloud Platforms"
     [[skills.list.items]]
-    details = "Enterprise AI platforms, LLM orchestration, AI governance and security"
+    details = "AI agent orchestration across frontier and bring-your-own models; AI and MCP gateways; AI governance and security"
     [[skills.list.items]]
     details = "AWS, Azure, GCP — SaaS and self-hosted deployment models"
     [[skills.list.items]]
@@ -175,7 +175,7 @@
 
 [summary]
     enable = true
-    text = "Technology leader with deep experience across Solutions Engineering, Product Management, and DevOps — most recently owning how an enterprise AI platform is built, deployed, and secured at scale. Proven track record of bridging technical complexity and business value across sales, engineering, and customer success. Hands-on with cloud infrastructure, security compliance (SOC 2, HIPAA), and AI-native product development. Known for explaining complex topics clearly, earning trust as a technical advisor, and thriving in high-growth, fast-moving environments."
+    text = "Customer-facing technical leader with 14 years guiding enterprises from evaluation to production as a Solutions Engineer and Architect at VMware, Cloudflare, and Airia. Now Director of DevOps at Airia, an enterprise platform for orchestrating AI agents across frontier and bring-your-own models, with AI and MCP gateways that customers run in production at millions of requests per week. Named inventor on two pending patents for AI agent security and governance. Trusted advisor to CISOs, CIOs, and engineering teams, hands-on with cloud infrastructure, APIs, and automation, and a regular speaker on AI."
 
 
 [experience]
@@ -187,7 +187,9 @@
     title = "Director of DevOps"
     dates = "Mar 2025 - Present"
     company = "Airia"
-    details = "Moved from Solutions Engineering to the DevOps team at Airia, an enterprise AI platform startup, to bring my infrastructure background to the platform as it scaled. Today I lead DevOps as a hands-on director and work across pre- and post-sales: designing how customers deploy Airia in their own clouds or our SaaS, and owning how the platform is built, deployed, and secured."
+    details = "Moved from Solutions Engineering to the DevOps team at Airia, an enterprise platform for orchestrating AI agents across frontier and bring-your-own models, with AI and MCP gateways, to bring my infrastructure background to the platform as it scaled. Today I lead DevOps as a hands-on director and work across pre- and post-sales: designing how customers deploy Airia in their own clouds or our SaaS, and owning how the platform is built, deployed, and secured."
+     [[experience.list.items]]
+    details = "Support enterprise customers running Airia's AI and MCP gateway platform in production at millions of requests per week"
      [[experience.list.items]]
     details = "Architect enterprise deployments of Airia's AI platform from pre-sales design review through production rollout, across multi-tenant SaaS and customer self-hosted environments"
      [[experience.list.items]]
@@ -239,37 +241,25 @@
     title = "Sales Engineer"
     dates = "2021 - 2022"
     company = "Nexthink"
-    details = "Nexthink is the leader in digital employee experience, combining real-time endpoint analytics, automation, and employee feedback to help IT teams proactively resolve issues and improve workplace technology. As a Sales Engineer I owned the technical sales process across enterprise accounts in the Southeast."
+    print_compact = true
+    details = "Owned the technical sales process across Southeast enterprise accounts for Nexthink's digital employee experience platform (endpoint analytics, automation, and employee feedback)."
      [[experience.list.items]]
-    details = "Qualified leads for the sales team by leveraging deep product knowledge to address business problems and articulate value"
+    details = "Led the technical side of large enterprise deals, running value-based workshops and Proof of Value engagements tied to customers' strategic projects"
      [[experience.list.items]]
-    details = "Demonstrated how Nexthink solutions supported overall customer initiatives and drove measurable business outcomes"
-     [[experience.list.items]]
-    details = "Engaged with stakeholders across End User Computing, Workplace Management, IT Operations, and IT Leadership to illustrate use cases and build champions"
-     [[experience.list.items]]
-    details = "Supported and led large-scale enterprise transactions by applying industry knowledge to advance and close deals"
-     [[experience.list.items]]
-    details = "Ran and facilitated value-based workshops with prospects to help them understand how Nexthink could address their strategic projects and key challenges"
-     [[experience.list.items]]
-    details = "Conducted Proof of Value engagements"
+    details = "Built champions across End User Computing, IT Operations, and IT leadership by mapping use cases to measurable business outcomes"
 
     [[experience.list]]
     title = "Principal Sales Engineer"
     dates = "2021"
     company = "Twilio"
-    details = "Twilio enables businesses to build the future of communications. As a member of the Solutions Engineering team, I was part of the sales team facilitating this modernization of communications."
+    print_compact = true
+    details = "Part of the Solutions Engineering team helping businesses modernize their communications on Twilio's APIs."
      [[experience.list.items]]
-    details = "Demonstrated how customers could best use Twilio products to achieve their business goals"
+    details = "Built custom demos and prototypes with Twilio's REST APIs, Node.js, and low-code tools to meet customer requirements"
      [[experience.list.items]]
-    details = "Built a deep understanding of a customer's communications needs and guided them to a technical solution"
+    details = "Earned Twilio's Red Jacket by building and presenting a Node.js app at the App bootcamp, then wrote it up in a blog post with over 25,000 LinkedIn impressions"
      [[experience.list.items]]
-    details = "Built custom functionality demos using REST APIs and low-code tools to resolve customer functionality requests"
-     [[experience.list.items]]
-    details = "Developed an application using the Twilio APIs and Node JS"
-     [[experience.list.items]]
-    details = "Demonstrated my application as part of an App bootcamp to earn my Twilio Red Jacket"
-     [[experience.list.items]]
-    details = "Wrote a blog post on building an app using Twilio APIs, earning over 25,000 impressions on LinkedIn and almost 800 unique blog page views"
+    details = "Guided customers from their communications requirements to a technical solution and showed how it advanced their business goals"
 
     [[experience.list]]
     title = "Global Staff Solution Architect"
