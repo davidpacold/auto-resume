@@ -6,15 +6,18 @@
  * Website: http://themes.3rdwavemedia.com/
 */
 
+@use "sass:color";
+@use "sass:meta";
+
 /*************************** Theme Colours ****************************/
 $theme-color-primary:       #291e95;
 $theme-color-accent:        #E8A000;
 $theme-text-color-primary:  #1a1a2e;
-$theme-text-color-secondary: lighten($theme-text-color-primary, 20%);
-$theme-text-color-light:    lighten($theme-text-color-primary, 35%); // >= 4.5:1 on white
-$theme-border-color:        lighten($theme-text-color-primary, 65%);
+$theme-text-color-secondary: color.adjust($theme-text-color-primary, $lightness: 20%);
+$theme-text-color-light:    color.adjust($theme-text-color-primary, $lightness: 35%); // >= 4.5:1 on white
+$theme-border-color:        color.adjust($theme-text-color-primary, $lightness: 65%);
 $background:                #ffffff;
-$dark-link-color:           lighten($theme-color-primary, 42%); // >= 4.5:1 on the dark card
+$dark-link-color:           color.adjust($theme-color-primary, $lightness: 42%); // >= 4.5:1 on the dark card
 
 /*************************** Dark Mode ****************************/
 // Screen only: printing (Cmd+P or the PDF renderer) always uses the light theme.
@@ -109,10 +112,15 @@ $dark-link-color:           lighten($theme-color-primary, 42%); // >= 4.5:1 on t
 }
 
 /*************************** Base ****************************/
-$theme-text-color-muted:    lighten($theme-text-color-primary, 30%);
+$theme-text-color-muted:    color.adjust($theme-text-color-primary, $lightness: 30%);
 $font-family-sans-serif:    'IBM Plex Sans', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-@import "base";
+@include meta.load-css("base", $with: (
+	"theme-color-primary": $theme-color-primary,
+	"theme-text-color-primary": $theme-text-color-primary,
+	"theme-text-color-muted": $theme-text-color-muted,
+	"font-family-sans-serif": $font-family-sans-serif,
+));
 
 
 /*************************** DevResume Styles ****************************/

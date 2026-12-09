@@ -1,6 +1,6 @@
 <div class="resume-footer text-center">
   <ul class="resume-social-list list-inline mx-auto mb-0 d-inline-block text-muted">
-    {{- range site.Data.resume.social.list }}
+    {{- range hugo.Data.resume.social.list }}
     <li class="list-inline-item mb-lg-0 me-3">
       <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ .title }}">
         {{ partial "icon.html" (dict "name" .icon "class" "icon-lg me-2") }}<span class="text-muted">{{ .title }}</span>

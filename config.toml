@@ -1,7 +1,7 @@
 # Page settings
 
 baseURL = "https://resume.davidpacold.dev/"
-languageCode = "en"
+locale = "en"
 title = "David Pacold"
 enableGitInfo = false
 enableRobotsTXT = true

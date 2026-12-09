@@ -1,7 +1,7 @@
 <section class="skills-section py-3">
   <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "skills" }}</h2>
 
-  {{- range site.Data.resume.skills.list }}
+  {{- range hugo.Data.resume.skills.list }}
   <div class="item">
     <h3 class="item-title">{{ .title }}</h3>
     <ul class="list-unstyled resume-skills-list">

@@ -1,8 +1,8 @@
 <aside class="resume-aside col-12 col-lg-4 col-xl-3 px-lg-4 pb-lg-4 order-last">
-  {{ if site.Data.resume.skills.enable }}{{ partial "skills.html" . }}{{ end }}
-  {{ if site.Data.resume.education.enable }}{{ partial "education.html" . }}{{ end }}
-  {{ if site.Data.resume.awards.enable }}{{ partial "awards.html" . }}{{ end }}
-  {{ if site.Data.resume.talks.enable }}{{ partial "talks.html" . }}{{ end }}
-  {{ if site.Data.resume.interests.enable }}{{ partial "interests.html" . }}{{ end }}
+  {{ if hugo.Data.resume.skills.enable }}{{ partial "skills.html" . }}{{ end }}
+  {{ if hugo.Data.resume.education.enable }}{{ partial "education.html" . }}{{ end }}
+  {{ if hugo.Data.resume.awards.enable }}{{ partial "awards.html" . }}{{ end }}
+  {{ if hugo.Data.resume.talks.enable }}{{ partial "talks.html" . }}{{ end }}
+  {{ if hugo.Data.resume.interests.enable }}{{ partial "interests.html" . }}{{ end }}
 </aside>
 <!--//resume-aside-->

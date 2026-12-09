@@ -2,7 +2,7 @@ name: Weekly maintenance
 
 # - links:    check every link on the live site, including external ones
 # - token:    make sure the Cloudflare API token is valid and not about to expire
-# - versions: open a PR when Hugo or wrangler has a new release; it then
+# - versions: open a PR when Hugo, wrangler or Dart Sass has a new release; it then
 #             merges itself once the build passes (see automerge.yml)
 on:
   schedule:
@@ -78,15 +78,19 @@ jobs:
           . .github/tool-versions.env
           hugo=$(gh api repos/gohugoio/hugo/releases/latest -q .tag_name); hugo=${hugo#v}
           wrangler=$(npm view wrangler version)
-          echo "Hugo $HUGO_VERSION -> $hugo, wrangler $WRANGLER_VERSION -> $wrangler"
-          if [ "$hugo" = "$HUGO_VERSION" ] && [ "$wrangler" = "$WRANGLER_VERSION" ]; then
+          sass=$(gh api repos/sass/dart-sass/releases/latest -q .tag_name)
+          echo "Hugo $HUGO_VERSION -> $hugo, wrangler $WRANGLER_VERSION -> $wrangler, Dart Sass $DART_SASS_VERSION -> $sass"
+          if [ "$hugo" = "$HUGO_VERSION" ] && [ "$wrangler" = "$WRANGLER_VERSION" ] && [ "$sass" = "$DART_SASS_VERSION" ]; then
             echo "Up to date."; exit 0
           fi
-          sed -i -e "s/^HUGO_VERSION=.*/HUGO_VERSION=$hugo/" -e "s/^WRANGLER_VERSION=.*/WRANGLER_VERSION=$wrangler/" .github/tool-versions.env
+          sed -i -e "s/^HUGO_VERSION=.*/HUGO_VERSION=$hugo/" \
+                 -e "s/^WRANGLER_VERSION=.*/WRANGLER_VERSION=$wrangler/" \
+                 -e "s/^DART_SASS_VERSION=.*/DART_SASS_VERSION=$sass/" .github/tool-versions.env
 
           changes=""
           [ "$hugo" != "$HUGO_VERSION" ] && changes="Hugo $HUGO_VERSION → $hugo"
           [ "$wrangler" != "$WRANGLER_VERSION" ] && changes="${changes:+$changes, }wrangler $WRANGLER_VERSION → $wrangler"
+          [ "$sass" != "$DART_SASS_VERSION" ] && changes="${changes:+$changes, }Dart Sass $DART_SASS_VERSION → $sass"
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

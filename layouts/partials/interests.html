@@ -2,7 +2,7 @@
   <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "interests" }}</h2>
 
   <ul class="list-unstyled resume-interests-list mb-0">
-    {{- range site.Data.resume.interests.list }}
+    {{- range hugo.Data.resume.interests.list }}
     <li class="mb-2">{{ .name }}</li>
     {{- end }}
   </ul>

@@ -39,7 +39,7 @@ Cloudflare Web Analytics: no cookies, and nothing in the templates. Enable it on
 
 ## Local development
 
-Requirements: Hugo extended (version in `.github/tool-versions.env`), and Python 3.11+ for PDFs.
+Requirements: Hugo extended and [Dart Sass](https://sass-lang.com/install/) (versions in `.github/tool-versions.env`), and Python 3.11+ for PDFs.
 
 ```bash
 hugo server                      # http://localhost:1313, live reload
