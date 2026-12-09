@@ -1,0 +1,9 @@
+{{- /* Cloudflare Pages redirects: https://developers.cloudflare.com/pages/configuration/redirects/ */ -}}
+{{- $pdf := partial "pdf-names.html" . -}}
+{{- $icons := partial "icons-raster.html" . -}}
+# Old PDF names, kept working for links already shared
+/pdf/resume.letter.pdf /pdf/{{ $pdf.visual }} 301
+/pdf/resume.ats.pdf /pdf/{{ $pdf.ats }} 301
+# Default icon paths browsers request without a <link>
+/favicon.ico {{ $icons.favicon32.RelPermalink }} 302
+/apple-touch-icon.png {{ $icons.apple.RelPermalink }} 302

@@ -1,0 +1,27 @@
+{{- /* schema.org Person, built from config.toml params */ -}}
+{{- $p := site.Params -}}
+{{- $sameAs := slice -}}
+{{- range $p.social.list }}{{ $sameAs = $sameAs | append .url }}{{ end -}}
+{{- range $p.contact.list }}{{ if hasPrefix .url "http" }}{{ $sameAs = $sameAs | append .url }}{{ end }}{{ end -}}
+{{- $person := dict
+  "@type" "Person"
+  "name" $p.profile.name
+  "description" $p.profile.tagline
+  "url" site.BaseURL
+  "image" (partial "og-image.html" .).Permalink
+  "address" (dict "@type" "PostalAddress" "addressLocality" $p.contact.location)
+  "sameAs" $sameAs
+-}}
+{{- range first 1 $p.experience.list }}
+  {{- $person = merge $person (dict "jobTitle" .title "worksFor" (dict "@type" "Organization" "name" .company)) }}
+{{- end }}
+{{- range $p.contact.list }}
+  {{- if hasPrefix .url "mailto:" }}{{ $person = merge $person (dict "email" .url) }}{{ end }}
+{{- end }}
+{{- with $p.education.list }}
+  {{- $schools := slice }}
+  {{- range . }}{{ $schools = $schools | append (dict "@type" "CollegeOrUniversity" "name" .university) }}{{ end }}
+  {{- $person = merge $person (dict "alumniOf" $schools) }}
+{{- end }}
+{{- $doc := dict "@context" "https://schema.org" "@type" "ProfilePage" "mainEntity" $person }}
+<script type="application/ld+json">{{ $doc | jsonify | safeJS }}</script>

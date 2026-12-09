@@ -1,18 +1,16 @@
 <section class="skills-section py-3">
-  <h3 class="text-uppercase resume-section-heading mb-4">
-    {{ i18n "skills" }}
-  </h3>
+  <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "skills" }}</h2>
 
-  {{ range .Site.Params.skills.list }}
+  {{- range site.Params.skills.list }}
   <div class="item">
-    <h4 class="item-title">{{ .title }}</h4>
+    <h3 class="item-title">{{ .title }}</h3>
     <ul class="list-unstyled resume-skills-list">
-      {{ range .items }}
+      {{- range .items }}
       <li class="mb-2">{{ with .details }}{{ . | markdownify }}{{ end }}</li>
-      {{ end }}
+      {{- end }}
     </ul>
   </div>
   <!--//item-->
-  {{ end }}
+  {{- end }}
 </section>
 <!--//skills-section-->

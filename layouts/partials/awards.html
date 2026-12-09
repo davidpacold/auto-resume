@@ -1,16 +1,13 @@
 <section class="awards-section py-3">
-  <h3 class="text-uppercase resume-section-heading mb-4">
-    {{ i18n "awards" }}
-  </h3>
+  <h2 class="text-uppercase resume-section-heading mb-4">{{ i18n "awards" }}</h2>
 
   <ul class="list-unstyled resume-awards-list">
-    {{ range .Site.Params.awards.list }}
+    {{- range site.Params.awards.list }}
     <li class="mb-3">
-      <div class="font-weight-bold">{{ .name }}</div>
-      <div class="text-muted">{{ .body }}</div>
-      <div class="text-muted">{{ .date }}</div>
+      <div class="fw-bold">{{ .name }}</div>
+      <div class="text-muted">{{ .body }}{{ with .date }} · {{ . }}{{ end }}</div>
     </li>
-    {{ end }}
+    {{- end }}
   </ul>
 </section>
 <!--//awards-section-->

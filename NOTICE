@@ -1,0 +1,18 @@
+Third-party components
+
+DevResume theme by Xiaoying Riley (3rd Wave Media), Hugo port by Cowboysmall
+  https://themes.3rdwavemedia.com
+  License: Creative Commons Attribution 3.0. The site footer keeps the required
+  attribution link.
+
+Bootstrap 5.0.2 (assets/scss/bootstrap/)
+  https://getbootstrap.com
+  License: MIT
+
+IBM Plex Sans (static/fonts/, assets/fonts/)
+  https://github.com/IBM/plex
+  License: SIL Open Font License 1.1 (static/fonts/OFL.txt)
+
+Font Awesome Free 6.7.2 icons (assets/icons/)
+  https://fontawesome.com
+  License: CC BY 4.0 (icons)

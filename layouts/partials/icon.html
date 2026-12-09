@@ -1,0 +1,10 @@
+{{- /* Inline SVG icon from assets/icons/<name>.svg (Font Awesome Free, CC BY 4.0).
+     Usage: partial "icon.html" (dict "name" "globe" "class" "icon-lg") */ -}}
+{{- $name := .name -}}
+{{- with resources.Get (printf "icons/%s.svg" $name) -}}
+  {{- $svg := .Content | replaceRE `<!--.*?-->` "" -}}
+  {{- $attrs := printf `<svg class="icon %s" aria-hidden="true" focusable="false" fill="currentColor"` ($.class | default "") -}}
+  {{- replace $svg "<svg" $attrs 1 | safeHTML -}}
+{{- else -}}
+  {{- errorf "icon.html: unknown icon %q" $name -}}
+{{- end -}}

@@ -1,42 +1,62 @@
 # auto-resume
 
-An automated resume site that generates a PDF on every change.
+A resume site that keeps two shareable PDFs in sync with it automatically.
 
-Built with Hugo, deployed on Cloudflare Pages, with PDF generation via PDF.co and GitHub Actions.
+Built with Hugo, hosted on Cloudflare Pages, with the PDFs rendered by Playwright (headless Chromium) in GitHub Actions.
 
 ## Live site
 
 [resume.davidpacold.dev](https://resume.davidpacold.dev)
 
+| Output | URL |
+|---|---|
+| Web resume | `/` |
+| Visual PDF (two-column, for people) | `/pdf/David-Pacold-Resume.pdf` |
+| ATS PDF (plain single-column, for applicant tracking systems) | `/pdf/David-Pacold-Resume-ATS.pdf` |
+
+The PDF names come from `params.profile.name`. The old `/pdf/resume.letter.pdf` and `/pdf/resume.ats.pdf` URLs redirect to them.
+
 ## How it works
 
-1. Edit `config.toml` with your resume content
-2. Push to a branch — GitHub Actions builds the site, waits for Cloudflare Pages to deploy a preview, generates a PDF, and commits it back to the branch
-3. Merge to `main` — Cloudflare Pages deploys to production, GitHub Actions regenerates the PDF against the live URL and commits it
+1. Edit `config.toml`. All resume content lives under `[params]`.
+2. Push a branch. GitHub Actions builds the site, checks links, renders both PDFs from that build, checks them (page count, text layer), and uploads them as a `resume-pdfs` artifact on the workflow run. Cloudflare Pages deploys a preview of the site.
+3. Merge to `main`. Cloudflare deploys production, and the workflow renders the PDFs again and commits them to `static/pdf/`, which Cloudflare then deploys.
+
+The visual PDF is the site's own `@media print` stylesheet, so **Cmd+P in a browser gives the same layout**.
+
+### Keeping the PDF short
+
+Set `print_compact = true` on an `[[params.experience.list]]` entry to show only its heading and first `print_bullets` bullets (default 2) in the PDFs. The web page still shows everything.
+
+### Search engines
+
+`params.noindex = true` keeps the site out of search engines (`robots.txt`, `<meta name="robots">`, `X-Robots-Tag`) while still allowing link-preview bots (LinkedIn, Slack, etc.), so shared links unfurl with the generated preview card. Set it to `false` to allow indexing.
+
+## Local development
+
+Requirements: Hugo extended 0.154.5+, and Python 3.11+ for PDFs.
+
+```bash
+hugo server                      # http://localhost:1313, live reload
+
+# PDFs (one-time setup)
+pip install -r requirements.txt
+python -m playwright install chromium
+
+hugo --minify && python get_pdf.py               # renders public/ into static/pdf/
+python get_pdf.py --base-url http://localhost:1313   # or render a running hugo server
+```
 
 ## Setup requirements
 
-- [Cloudflare Pages](https://pages.cloudflare.com) account (free)
-- [PDF.co](https://pdf.co) account (free credits available)
-- A custom domain (optional)
-
-## GitHub Actions secrets required
-
-| Secret | Description |
-|--------|-------------|
-| `PDFCO_KEY` | PDF.co API key |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with Pages edit permissions |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
-
-## Cloudflare Pages environment variables
-
-Set `HUGO_VERSION` to match the version in the workflow files (currently `0.154.5`).
+- A [Cloudflare Pages](https://pages.cloudflare.com) project connected to this repo, with the environment variable `HUGO_VERSION` set to the version in `.github/workflows/pdfs.yml` (currently `0.154.5`).
+- No GitHub Actions secrets are needed.
 
 ## Credits
 
 - [Xiaoying Riley](https://themes.3rdwavemedia.com) for the DevResume Bootstrap theme
 - [Cowboysmall](https://github.com/cowboysmall-tools/hugo-devresume-theme) for the Hugo port
 - [Bas Steins](https://bas.codes/posts/github-actions-resume) for the original automation concept
-- [Hugo](https://github.com/gohugoio/hugo) for static site generation
-- [PDF.co](https://pdf.co) for PDF generation
-- [GitHub Actions](https://github.com/features/actions) for CI/CD
+- [Hugo](https://github.com/gohugoio/hugo), [Playwright](https://playwright.dev), [IBM Plex](https://github.com/IBM/plex), [Font Awesome](https://fontawesome.com)
+
+See `NOTICE` for third-party licenses.

@@ -1,0 +1,4 @@
+{{- /* Escape text and keep hyphenated words (self-hosted, time-to-value) on one
+     line: a line break after a hyphen makes PDF text extraction merge the halves
+     ("selfhosted"), which hurts ATS keyword matching. */ -}}
+{{- . | htmlEscape | replaceRE `([A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)` `<span class="nw">$1</span>` | safeHTML -}}

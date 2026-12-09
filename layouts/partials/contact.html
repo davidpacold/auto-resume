@@ -1,16 +1,20 @@
+{{- $pdf := partial "pdf-names.html" . }}
 <div class="resume-contact col-12 col-md-6 col-lg-4 col-xl-3">
   <ul class="list-unstyled mb-0">
-    {{ range .Site.Params.contact.list }}
+    {{- range site.Params.contact.list }}
     <li class="mb-2">
-      <i class="{{ .icon }} fa-fw fa-lg mr-2"></i
-      ><a class="resume-link" href="{{ .url | safeURL }}">{{ .text }}</a>
+      {{ partial "icon.html" (dict "name" .icon "class" "me-2") }}
+      {{- if .url }}<a class="resume-link" href="{{ .url | safeURL }}">{{ .text }}</a>{{ else }}{{ .text }}{{ end }}
     </li>
-    {{ end }}
+    {{- end }}
     <li class="mb-2">
-      <i class="fas fa-map-marker-alt fa-fw fa-lg mr-2"></i>{{ .Site.Params.contact.location }}
+      {{ partial "icon.html" (dict "name" "location-dot" "class" "me-2") }}{{ site.Params.contact.location }}
     </li>
     <li class="mb-0 d-print-none">
-      <i class="fas fa-file-pdf fa-fw fa-lg mr-2"></i><a class="resume-link" href="/pdf/resume.letter.pdf" download>Download PDF</a>
+      {{ partial "icon.html" (dict "name" "file-pdf" "class" "me-2") }}
+      <a class="resume-link" href="/pdf/{{ $pdf.visual }}" download="{{ $pdf.visual }}">Download PDF</a>
+      <span class="text-muted">·</span>
+      <a class="resume-link" href="/pdf/{{ $pdf.ats }}" download="{{ $pdf.ats }}" title="Plain single-column version for applicant tracking systems">ATS version</a>
     </li>
   </ul>
 </div>

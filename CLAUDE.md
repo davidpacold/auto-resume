@@ -1,146 +1,100 @@
 # auto-resume
 
-A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages with automated PDF generation via GitHub Actions.
+A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages, with PDFs rendered automatically in GitHub Actions.
 
 **Live site:** https://resume.davidpacold.dev
 
 ## Architecture
 
-- **Static site generator:** Hugo 0.154.5 (extended, for SCSS processing)
-- **Hosting:** Cloudflare Pages
-- **CI/CD:** GitHub Actions
-- **PDF generation:** Playwright headless Chromium (`get_pdf.py`) — generates two PDFs from the deployed preview URL
-- **Styling:** Bootstrap 5 + custom SCSS (`assets/scss/devresume.scss`)
-- **Fonts:** IBM Plex Sans (all weights including 700 for the name heading)
+- **Static site generator:** Hugo 0.154.5 extended (SCSS and image processing)
+- **Hosting:** Cloudflare Pages (git-connected; builds the site itself)
+- **CI/CD:** GitHub Actions, `.github/workflows/pdfs.yml`
+- **PDF generation:** Playwright headless Chromium (`get_pdf.py`), rendered from the workflow's own local Hugo build served on 127.0.0.1, not from a deployed URL
+- **Styling:** Bootstrap 5.0.2 (only the parts in use) + custom SCSS (`assets/scss/devresume.scss`)
+- **Fonts:** IBM Plex Sans, self-hosted in `static/fonts/`
+- **Icons:** inline SVG via `partial "icon.html"` (Font Awesome Free files in `assets/icons/`)
 - **Theme colors:** Primary `#291e95` (dark purple), Accent `#E8A000` (amber)
 
-## Resume Content
+## Resume content
 
-All resume content lives in `config.toml` under `[params]`. Edit that file to update:
-- Contact info, social links
-- Summary, skills, experience, education, awards, talks, projects
+All content lives in `config.toml` under `[params]`: contact, social, summary, skills, experience, education, awards, talks, projects, interests.
 
-Profile photo is at `static/assets/images/david-pacold-2.jpg`.
+- `params.headshot` (`assets/images/headshot.jpg`) is the single source for the avatar, favicons, manifest icons and the generated 1200x630 link-preview card (`layouts/partials/og-image.html`).
+- `print_compact = true` on an experience entry trims it in both PDFs to its heading plus the first `print_bullets` bullets (default 2). The web page shows everything.
+- `params.noindex = true` blocks search engines but allows link-preview bots (see `layouts/robots.txt`, `layouts/index.headers`).
 
-## PDF Outputs
+## Generated files
 
-Two PDFs are generated on every push and committed to `static/pdf/`:
+Rendered from templates on the home page (see `[outputs]` in `config.toml`):
 
-| File | URL | Purpose |
-|------|-----|---------|
-| `resume.letter.pdf` | `/pdf/resume.letter.pdf` | Visual two-column layout for humans |
-| `resume.ats.pdf` | `/pdf/resume.ats.pdf` | Plain single-column for ATS/HR tools |
+| Template | Output |
+|---|---|
+| `layouts/robots.txt` | `/robots.txt` |
+| `layouts/index.headers` | `/_headers` (CSP, X-Robots-Tag, caching) |
+| `layouts/index.redirects` | `/_redirects` (old PDF names, favicon.ico) |
+| `layouts/index.webmanifest` | `/site.webmanifest` |
 
-The ATS PDF uses a separate Hugo template at `/ats/` (`layouts/ats/single.html`) — system fonts, no decorations, Skills before Experience.
+## PDF outputs
 
-## Workflows
-
-### `preview_branch_action.yml`
-Triggers on **push to any non-main branch** (and `workflow_dispatch`). Does NOT trigger on `pull_request` — prevents double-runs when pushing to a branch with an open PR.
-
-Flow:
-1. Builds the Hugo site
-2. Waits for Cloudflare Pages to deploy the preview (polls CF API, 30 retries × 10s)
-3. Generates both PDFs from the preview URL via Playwright (`get_pdf.py`)
-4. Commits PDFs back to the branch (`static/pdf/*.pdf`)
-
-When the PR is merged, the PDFs committed on the branch are included in the merge automatically.
-
-### `regenerate-pdfs-main.yml`
-Triggers on **push to main** (including PR merges) and `workflow_dispatch`.
-
-Flow: same as above but uses the production URL `https://resume.davidpacold.dev`.
-
-### Bot-commit loop prevention
-Both workflows check `if: github.actor != 'github-actions[bot]'` to skip re-triggering when the bot commits PDFs back to the branch.
-
-## Local Development
-
-### Prerequisites
-- Hugo extended 0.154.5+ **OR** Docker (preferred on Apple Silicon)
-- Python 3.10+ with Playwright (for local PDF generation)
-
-### Option A — Hugo installed locally
-```bash
-hugo server              # live reload at http://localhost:1313
-hugo server -D           # include draft content
-hugo --minify            # production build → public/
-```
-
-### Option B — Docker (Apple Silicon / no local Hugo)
-Use `hugomods/hugo:exts` (multi-arch). **Do NOT use `klakegg/hugo`** — it is amd64-only and will crash on Apple Silicon.
-
-```bash
-# Live dev server with hot reload
-docker run --rm -it \
-  -v "$(pwd)":/src \
-  -p 1313:1313 \
-  hugomods/hugo:exts \
-  hugo server --bind 0.0.0.0
-
-# Then open: http://localhost:1313
-```
-
-```bash
-# One-off production build (output in public/)
-docker run --rm \
-  -v "$(pwd)":/src \
-  hugomods/hugo:exts \
-  hugo --minify
-```
-
-### Previewing a branch locally
-```bash
-git checkout <branch-name>
-git pull
-
-# Then run either Hugo option above.
-# The site reflects whatever is in config.toml and layouts/ on that branch.
-```
-
-### PDF generation locally
-Requires Python 3.10+ and Playwright (one-time setup):
-```bash
-pip install playwright==1.51.0
-playwright install chromium
-```
-
-Generate PDFs against the live prod site:
-```bash
-RESUME_URL=https://resume.davidpacold.dev python get_pdf.py
-```
-
-Generate PDFs against a local dev server (start `hugo server` first):
-```bash
-RESUME_URL=http://localhost:1313 python get_pdf.py
-```
-
-PDFs are written to `static_pdf/` (not `static/pdf/`). Copy them manually if you want to commit:
-```bash
-cp static_pdf/*.pdf static/pdf/
-```
-
-## Key Files
+Written to `static/pdf/` (committed by CI on `main` only). Names derive from `params.profile.name`:
 
 | File | Purpose |
-|------|---------|
+|---|---|
+| `David-Pacold-Resume.pdf` | Visual layout. This is the site's `@media print` CSS, the single source of print layout. |
+| `David-Pacold-Resume-ATS.pdf` | Plain single-column from `/ats/` (`layouts/ats/single.html`) |
+
+`get_pdf.py` blocks third-party requests, fails on a non-200 page, and verifies each PDF: page limit (3 visual / 4 ATS), name and email in the text layer, and at least 98% of page words extractable (this catches ligature or letter-spacing damage). It also sets title, author, subject and keywords, and tags the PDF.
+
+## Workflow (`.github/workflows/pdfs.yml`)
+
+Runs on pushes that touch site inputs (not `static/pdf/**`) and on `workflow_dispatch`.
+
+1. `hugo --minify --panicOnWarning`
+2. lychee link check on `public/`
+3. `python get_pdf.py --site-dir public --out static/pdf`
+4. Upload the PDFs as the `resume-pdfs` artifact
+5. `main` only: a separate `publish` job (the only one with `contents: write`) commits `static/pdf/` if it changed
+
+The paths filter excludes `static/pdf/**`, and GITHUB_TOKEN pushes don't trigger workflows, so the bot commit can't loop. No secrets are required.
+
+## Local development
+
+Requirements: Hugo extended 0.154.5+, or Docker with `hugomods/hugo:exts` on Apple Silicon (**not** `klakegg/hugo`, which is amd64-only). Python 3.11+ for PDFs.
+
+```bash
+hugo server                                   # http://localhost:1313
+hugo --minify                                 # production build into public/
+
+pip install -r requirements.txt && python -m playwright install chromium
+python get_pdf.py                             # renders public/ into static/pdf/
+python get_pdf.py --base-url http://localhost:1313
+python get_pdf.py --channel chrome            # use installed Google Chrome instead
+```
+
+Docker equivalents:
+
+```bash
+docker run --rm -it -v "$(pwd)":/src -p 1313:1313 hugomods/hugo:exts hugo server --bind 0.0.0.0
+docker run --rm -v "$(pwd)":/src hugomods/hugo:exts hugo --minify
+```
+
+## Key files
+
+| File | Purpose |
+|---|---|
 | `config.toml` | All resume content and site config |
-| `assets/scss/devresume.scss` | All custom styles (dark mode, typography, layout) |
-| `assets/js/darkmode.js` | Dark mode toggle with OS preference detection |
-| `layouts/partials/` | Hugo partials (header, footer, sections) |
-| `layouts/ats/single.html` | Standalone ATS-optimised resume template at `/ats/` |
-| `get_pdf.py` | PDF generation script using Playwright |
-| `static/assets/images/` | Profile photo and OG image |
-| `static/pdf/` | Generated PDFs (committed by CI) |
+| `assets/scss/devresume.scss` | Styles: theme, dark mode (screen only), print layout |
+| `assets/js/darkmode.js` | Dark mode toggle (initial theme set by an inline script in `head.html`) |
+| `layouts/index.html` | Resume page (`main` block of `_default/baseof.html`) |
+| `layouts/partials/` | Sections, `head.html`, `jsonld.html`, `og-image.html`, `icons-raster.html`, `pdf-names.html` |
+| `layouts/ats/single.html` | ATS-optimised resume at `/ats/` |
+| `get_pdf.py` | PDF rendering and verification |
 
-## GitHub Actions Secrets Required
+## Coding standards
 
-- `CLOUDFLARE_API_TOKEN` — for polling CF Pages deployment status
-- `CLOUDFLARE_ACCOUNT_ID`
-
-## Coding Standards
-
-- Hugo templates: use `hugo.IsServer` (not `.Site.IsServer`, deprecated)
-- Google Analytics: use `site.Config.Services.GoogleAnalytics.ID` block in config.toml (not `.Site.GoogleAnalytics`, removed in Hugo 0.125+)
-- External links in templates: always include `rel="noopener noreferrer"`
-- SCSS: all theme colors defined as variables at the top of `devresume.scss`
+- Hugo templates: use `hugo.IsServer` / `hugo.IsProduction`, and `site.Params` rather than `.Site.Params` in partials.
+- Google Analytics: `site.Config.Services.GoogleAnalytics.ID`, loaded only when `hugo.IsProduction`.
+- External links in templates: always include `rel="noopener noreferrer"` with `target="_blank"`.
+- SCSS: all theme colors are variables at the top of `devresume.scss`. Print rules go in the `@media print` block there, never in `get_pdf.py`.
+- Bootstrap 5 class names only (`me-*`, `text-start`, `fw-bold`, ...). If you use a new utility group, make sure it isn't in the `map-remove($utilities, ...)` list.
+- When adding third-party scripts, styles or fonts, update the CSP in `layouts/index.headers`.
