@@ -6,7 +6,7 @@ A Hugo-based resume/CV site for David Pacold, hosted on Cloudflare Pages, with P
 
 ## Architecture
 
-- **Static site generator:** Hugo 0.154.5 extended (SCSS and image processing)
+- **Static site generator:** Hugo extended (SCSS and image processing); version pinned in `.github/tool-versions.env`
 - **Hosting:** Cloudflare Pages, deployed from GitHub Actions with `wrangler pages deploy` (Cloudflare's own git builds are off)
 - **CI/CD:** GitHub Actions, `.github/workflows/deploy.yml`
 - **PDF generation:** Playwright headless Chromium (`get_pdf.py`), rendered from the workflow's own local Hugo build served on 127.0.0.1, not from a deployed URL
@@ -52,12 +52,18 @@ Runs on pushes that touch site inputs and on `workflow_dispatch`. One run per pu
 
 1. `build` job: `hugo --minify --panicOnWarning`, lychee link check on `public/`, `python get_pdf.py --site-dir public --out public/pdf`, upload `resume-pdfs` and `site` artifacts. This is the required status check on `main`.
 2. `deploy` job: `wrangler pages deploy public --branch <branch>`. `main` goes to production, other branches to `<branch>.auto-resume.pages.dev`. Then smoke-tests the page, `/ats/`, `/resume.json` and both PDFs. Skipped for Dependabot (no secrets).
+3. `release` job (pushes to `main` only): publishes the PDFs as a GitHub Release tagged `pdfs-<date>-<sha>`.
 
-Secrets: `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`. Hugo and wrangler versions are pinned in the workflow `env`.
+Other workflows:
+
+- `maintenance.yml` (Mondays): checks every link on the live site, verifies the Cloudflare token is active and not expiring within 30 days, and opens a `bot/tool-versions` PR when Hugo or wrangler has a new release.
+- `automerge.yml`: when `build` passes on a Dependabot or `bot/tool-versions` branch, rebase-merges the PR and dispatches a production deploy. Dependabot runs weekly.
+
+Secrets: `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`. Hugo and wrangler versions live in `.github/tool-versions.env` (not in the workflow, so the bot can bump them).
 
 ## Local development
 
-Requirements: Hugo extended 0.154.5+, or Docker with `hugomods/hugo:exts` on Apple Silicon (**not** `klakegg/hugo`, which is amd64-only). Python 3.11+ for PDFs.
+Requirements: Hugo extended (the version in `.github/tool-versions.env`), or Docker with `hugomods/hugo:exts` on Apple Silicon (**not** `klakegg/hugo`, which is amd64-only). Python 3.11+ for PDFs.
 
 ```bash
 hugo server                                   # http://localhost:1313

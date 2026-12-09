@@ -1,0 +1,50 @@
+name: Auto-merge dependency updates
+
+# When the build (the required check) passes on a Dependabot branch or on the
+# weekly tool-versions branch, rebase-merge its PR and redeploy production.
+# A merge made with GITHUB_TOKEN starts no workflows, hence the explicit
+# dispatch of deploy.yml on main afterwards.
+#
+# workflow_run runs this file from main with a write token, even for runs
+# Dependabot started. It never checks out or runs the PR's code.
+on:
+  workflow_run:
+    workflows: ["Build, render PDFs and deploy"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (startsWith(github.event.workflow_run.head_branch, 'dependabot/') ||
+       github.event.workflow_run.head_branch == 'bot/tool-versions')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge the PR
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --head "$BRANCH" --state open --json number,author,headRefOid \
+                 -q '.[] | select(.author.login == "app/dependabot" or .author.login == "dependabot[bot]" or .author.login == "app/github-actions" or .author.login == "github-actions[bot]")')
+          [ -n "$pr" ] || { echo "No open bot PR for $BRANCH"; exit 0; }
+          num=$(jq -r .number <<<"$pr"); head=$(jq -r .headRefOid <<<"$pr")
+          # Only merge the exact commit that passed the build.
+          [ "$head" = "$SHA" ] || { echo "PR #$num moved on to $head; waiting for its build"; exit 0; }
+          gh pr merge "$num" --rebase --delete-branch --match-head-commit "$SHA"
+          echo "Merged #$num" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Redeploy production
+        run: gh workflow run deploy.yml --ref main
