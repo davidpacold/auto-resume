@@ -21,7 +21,7 @@ The PDF names come from `profile.name` in `data/resume.toml`. The old `/pdf/resu
 
 1. Edit `data/resume.toml`, which holds all resume content. `config.toml` holds site settings only.
 2. Push a branch. GitHub Actions builds the site, checks links, renders both PDFs from that build, checks them (page count, text layer), and uploads them as a `resume-pdfs` artifact on the workflow run. Cloudflare Pages deploys a preview of the site.
-3. Merge to `main`. Cloudflare deploys production, and the workflow renders the PDFs again and commits them to `static/pdf/`, which Cloudflare then deploys.
+3. Merge to `main`. The workflow builds the site, renders and checks the PDFs into the build, and deploys that build to production. PDFs are never committed.
 
 The visual PDF is the site's own `@media print` stylesheet, so **Cmd+P in a browser gives the same layout**.
 
@@ -48,14 +48,14 @@ hugo server                      # http://localhost:1313, live reload
 pip install -r requirements.txt
 python -m playwright install chromium
 
-hugo --minify && python get_pdf.py               # renders public/ into static/pdf/
+hugo --minify && python get_pdf.py               # renders public/ into static/pdf/ (git-ignored)
 python get_pdf.py --base-url http://localhost:1313   # or render a running hugo server
 ```
 
 ## Setup requirements
 
-- A [Cloudflare Pages](https://pages.cloudflare.com) project connected to this repo, with the environment variable `HUGO_VERSION` set to the version in `.github/workflows/pdfs.yml` (currently `0.154.5`).
-- No GitHub Actions secrets are needed.
+- A [Cloudflare Pages](https://pages.cloudflare.com) project named `auto-resume` with **automatic git deployments turned off** (Settings → Builds → Branch control). GitHub Actions deploys it.
+- GitHub Actions secrets `CLOUDFLARE_API_TOKEN` (permission: Account → Cloudflare Pages → Edit) and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Credits
 
